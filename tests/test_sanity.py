@@ -186,3 +186,45 @@ def test_attackers_and_locks_on_tiny_graphs(seed):
     for lock in (bt.random_lock, bt.random_active_lock):
         assert lock(sim, 10, seed) <= everything
     assert bt.optimal_lock(sim, model, 10).upper == 0
+
+
+def test_criticality_formula():
+    w = small(3)
+    sim = RetrievalSimulator(w, 3)
+    front = [(frozenset({0, 1}), 3, 4.0), (frozenset({1, 2}), 6, 8.0)]
+    n = sim.n_queries
+    weight = {0: 1 + 2 * 3 / n + 3 / n / 4, 2: 1 + 2 * 6 / n + 6 / n / 8}
+    weight[1] = weight[0] + weight[2]
+    assert bt.criticality_lock(sim, front, 1) == {1}
+    assert bt.criticality_lock(sim, front, 2) == {1, max((0, 2), key=weight.get)}
+
+
+def test_holm_correction():
+    import pandas as pd
+    from scipy.stats import wilcoxon
+    from experiments import summarise_red
+    rng, seeds = np.random.default_rng(0), range(12)
+    hv = {"MOEA-RedBlue": rng.normal(1, 0.1, 12)} | {m: rng.normal(1 - d, 0.1, 12) for m, d in (("a", 0.3), ("b", 0.05), ("c", 0.12))}
+    runs = pd.DataFrame([{"dataset": "x", "seed": s, "method": m, "max_f1_count": 1, "hv": v[s], "hv_ratio": 1, "seconds": 1}
+                         for m, v in hv.items() for s in seeds])
+    out = summarise_red(runs).set_index("method")
+    p = sorted((wilcoxon(hv["MOEA-RedBlue"], hv[m]).pvalue, m) for m in "abc")
+    want = 0
+    for i, (q, m) in enumerate(p):
+        want = max(want, min(1, (3 - i) * q))
+        assert out.loc[m, "wilcoxon_p_holm"] == pytest.approx(want)
+
+
+def test_bm25_matches_the_formula():
+    from retriever import BM25
+    docs = ["a b a c", "b c", "a d e f g h", "x y"]
+    order, avg = BM25(docs).rank("a c"), sum(len(d.split()) for d in docs) / 4
+
+    def score(d):
+        t, total = d.split(), 0
+        for word in ("a", "c"):
+            df = sum(word in x.split() for x in docs)
+            tf = t.count(word)
+            total += math.log(1 + (4 - df + 0.5) / (df + 0.5)) * tf * 2.5 / (tf + 1.5 * (0.25 + 0.75 * len(t) / avg))
+        return total
+    assert list(order) == sorted(range(4), key=lambda i: (-score(docs[i]), i))

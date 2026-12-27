@@ -75,8 +75,9 @@ def main():
 
     t = pd.read_csv(R / "retriever.csv")
     table("retriever", ["$K_{\\max}$", "Attack", "Predicted", "Lost", "Lost and predicted"],
-          [[str(x.k_max), x.attack, str(x.predicted), str(x.lost), str(x.predicted_and_lost)] for x in t.itertuples()], "llrrr")
-    macros["RetrChecked"], macros["RetrBefore"] = str(t.checked.iloc[0]), str(t.answerable_before.iloc[0])
+          [[str(x.k_max), x.attack, *[f"{v:.0f}" if x.draws == 1 else f"{v:.1f}" for v in (x.predicted, x.lost, x.predicted_and_lost)]]
+           for x in t.itertuples()], "llrrr")
+    macros["RetrChecked"], macros["RetrBefore"] = f"{t.checked.iloc[0]:.0f}", f"{t.answerable_before.iloc[0]:.0f}"
     (OUT / "macros.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(macros.items())))
 
 

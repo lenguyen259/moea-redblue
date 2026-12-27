@@ -26,7 +26,7 @@ cd paper && pdflatex main && pdflatex main && mv main.pdf MOEA_RedBlue_v2.pdf &&
 lean lean/MoeaRedBlueProofs.lean       # Lean 4.37.1, no libraries
 ```
 
-Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k --part red --seeds 5`. This overwrites the matching files in `results/`.
+Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k --part red --seeds 5`. This replaces the rows of that dataset in the matching files in `results/`.
 
 ## Results
 
@@ -68,7 +68,7 @@ All 18 defense problems on JF17K and HotpotQA are certified optimal. On Syntheti
 
 The repository used to contain a PDF, plots and two tables, but no code. The code here was written from the paper's description. Its numbers are **not** a reproduction of the first version's, because the original workloads were not available. The old files are in [`results/v1_unreproduced`](results/v1_unreproduced), and in `paper/` as `MOEA_RedBlue_IEEE_CEC.pdf` and `fig_*.pdf`. Claims that were corrected:
 
-- `f1` with two or more fallback paths is *sometimes* not submodular, not always. The condition is now stated and proved.
+- `f1` with two or more fallback paths is *sometimes* not submodular, not always. A sufficient condition is now stated and proved.
 - The old defense was measured with a heuristic attacker, which can only understate the damage that remains.
 - "Formally verified defense" was too strong. The proofs cover the model.
 

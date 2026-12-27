@@ -1,10 +1,10 @@
-k_max,attack,model_disrupted_all,checked,answerable_before,answerable_after,lost,predicted,predicted_and_lost
-10,Exact,20,936,770,764,6,15,6
-10,Random active facts,9,936,770,769,1,5,1
-10,Hub facts,5,936,770,768,2,4,2
-20,Exact,30,936,770,764,6,21,6
-20,Random active facts,14,936,770,765,5,11,5
-20,Hub facts,5,936,770,768,2,4,2
-50,Exact,60,936,770,758,12,48,12
-50,Random active facts,39,936,770,758,12,29,12
-50,Hub facts,14,936,770,765,6,12,6
+k_max,attack,draws,model_disrupted_all,checked,answerable_before,answerable_after,lost,predicted,predicted_and_lost,lost_sd,share_losing_at_least_exact,lost_not_predicted_any_draw
+10,Exact,1,20.0,936.0,770.0,764.0,6.0,15.0,6.0,,1.0,0
+10,Hub facts,1,5.0,936.0,770.0,768.0,2.0,4.0,2.0,,0.0,0
+10,Random active facts,200,8.265,936.0,770.0,768.18,1.925,6.075,1.88,1.23572248108192,0.0,9
+20,Exact,1,30.0,936.0,770.0,764.0,6.0,21.0,6.0,,1.0,0
+20,Hub facts,1,5.0,936.0,770.0,768.0,2.0,4.0,2.0,,0.0,0
+20,Random active facts,200,16.66,936.0,770.0,766.36,3.835,12.325,3.79,1.7701531603381886,0.16,9
+50,Exact,1,60.0,936.0,770.0,758.0,12.0,48.0,12.0,,1.0,0
+50,Hub facts,1,14.0,936.0,770.0,765.0,6.0,12.0,6.0,,0.0,0
+50,Random active facts,200,41.415,936.0,770.0,760.55,9.825,30.845,9.735,2.5091540947811044,0.26,18

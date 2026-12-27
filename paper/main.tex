@@ -67,7 +67,7 @@ Because $|Q|f_1$ is an integer, the whole front follows by solving, for each lev
 The evolutionary attacker is NSGA-II on fact sets, with population 100, 50 generations, crossover rate 0.85 and mutation rate 0.65. Half of the initial sets are drawn from facts on some path, weighted by coverage over cost. Crossover keeps the common facts of both parents and samples from their symmetric difference. From the first version it inherits three mutations (add, remove, swap to a cheaper neighbour) and the demotion of duplicate objective vectors. We add two:
 \begin{itemize}
 \item \emph{Complete}: pick a random query and, if it is not yet disrupted, add a cheapest set of unlocked facts that breaks all its surviving paths, dropping the least useful old facts if the set grows beyond $K_{\max}$. This is a gain that single-fact moves cannot see.
-\item \emph{Exchange}: drop a random fact (always when the set is full; otherwise half of the time, but not the only one), compute the exact gain of every candidate with sparse products, and add one of the ten best by gain$/c(e)^u$, where $u$ is 0 half of the time and uniform in $[0,1]$ otherwise.
+\item \emph{Exchange}: drop a random fact (always when the set is full; otherwise half of the time, but not the only one), compute the exact gain of every candidate with sparse products, and add one of the ten best by gain$/c(e)^u$, where $u$ is 0 half of the time and uniform in $[0,1]$ otherwise. If no single fact has a gain, \emph{complete} is applied instead.
 \end{itemize}
 Every method, including the baselines, is restricted to unlocked facts. The baselines are ratio-greedy, which adds the fact with the best number of newly disrupted queries per cost, ties broken by surviving paths broken per cost; completion-greedy, which adds a whole set of facts that finishes some query, best gain per cost first; hub-greedy, which takes the facts of highest mean degree; plain NSGA-II with uniform operators; and 5{,}100 random sets, as many as the evolutionary methods have individuals over all generations. MOEA-v1 denotes our implementation of the first version's operators.
 
@@ -118,7 +118,7 @@ Three results go against the evolutionary method. First, on Synthetic, where a f
 
 \subsection{Defense}
 \begin{table*}[t]
-\centering\caption{Queries that the \emph{optimal} attack still disrupts after locking $B$ facts (lower is better), means over five workloads (one for HotpotQA). None: no lock. An interval in the Optimal column is a proven lower bound and the value of the best lock found.}\label{tab:blue}
+\centering\caption{Queries that the \emph{optimal} attack still disrupts after locking $B$ facts (lower is better), means over five workloads (one for HotpotQA), with one draw per workload for the random locks. None: no lock. An interval in the Optimal column is a proven lower bound and the value of the best lock found.}\label{tab:blue}
 \small\input{generated/blue}
 \end{table*}
 \begin{figure*}[t]\centering\includegraphics[width=\textwidth]{fig_defence.pdf}
@@ -126,11 +126,11 @@ Three results go against the evolutionary method. First, on Synthetic, where a f
 
 Every one of the 18 defense problems on JF17K and HotpotQA was solved to proven optimality within the limit of 300~s. Table~\ref{tab:blue} and Fig.~\ref{fig:defence} show three things.
 
-\emph{The optimal lock beats the ranking rules at small budgets.} On JF17K with $B=5$ it leaves 10.6 disrupted queries on average, against 12.4 for the criticality rule and 13.6 for coverage. With $B=20$ the simple rules reach the optimum or nearly so. The criticality rule is a sensible ranking heuristic; it does not solve \eqref{eq:minmax}.
+\emph{The optimal lock can be clearly better than the ranking rules at small budgets.} On JF17K with $B=5$ it leaves 10.6 disrupted queries on average, against 12.4 for the criticality rule and 13.6 for coverage. With $B=20$ the simple rules reach the optimum or nearly so. The criticality rule is a sensible ranking heuristic; it does not solve \eqref{eq:minmax}.
 
 \emph{There is a floor.} On JF17K and HotpotQA the best possible residual stops at 10 queries, which is $K_{\max}$. Many queries there hinge on one fact of their own, so while enough of them are unlocked an attacker with ten facts can disrupt ten of them, and a small lock can only remove the extra leverage of shared facts. Going lower takes far more locks (on JF17K seed~1 a coverage lock of 600 facts still leaves 10) or more redundant paths.
 
-\emph{Hub locks and random locks do little.} On the real workloads the most connected facts, random facts, and even random facts on some path left the optimal attack unchanged in every case. On Synthetic, hub locks change nothing and random ones lower it by at most about 6\% on average.
+\emph{Hub locks and random locks do little.} On the real workloads the most connected facts, random facts, and even random facts on some path left the optimal attack unchanged in every case we ran. On Synthetic, hub locks change nothing and random ones lower it by at most about 6\% on average.
 
 Synthetic is harder. All five cases with $B=5$ were certified, but only one of five with $B=10$ and none with $B=20$, where the mean interval is still 28.6 to 54.6. With 30 minutes per case instead of 300~s, all five cases with $B=10$ were certified as well, after at most 25 minutes, and the locks from the short runs turned out to be optimal (69.2 queries on average). For $B=20$ we know a good lock but not whether it is the best.
 
@@ -145,12 +145,12 @@ Table~\ref{tab:sens} varies one setting at a time and times only the program for
 
 \subsection{Does the model predict a real retriever?}
 \begin{table}[t]
-\centering\caption{HotpotQA with BM25 top-10 retrieval~\cite{robertson2009bm25}. Predicted: answerable questions the model calls disrupted. Lost: answerable questions the retriever fails on after the attack.}\label{tab:retr}
+\centering\caption{HotpotQA with BM25 top-10 retrieval~\cite{robertson2009bm25}. Predicted: answerable questions the model calls disrupted. Lost: answerable questions the retriever fails on after the attack. Random attacks: means over 200 draws.}\label{tab:retr}
 \footnotesize\setlength{\tabcolsep}{4pt}\input{generated/retriever}
 \end{table}
-The model says a question fails when all its indexed paths are broken. A live retriever simply moves on to its next paragraphs. We removed the attacked paragraphs from a BM25 index and checked whether one of the top ten still contains the answer. Of 1{,}000 questions, \RetrChecked{} have an answer that can be matched as a string, and \RetrBefore{} of these are answerable before any attack.
+The model says a question fails when all its indexed paths are broken. A live retriever simply moves on to its next paragraphs. We rank all paragraphs with BM25, skip the attacked ones, and check whether one of the ten best that remain contains the answer. Of 1{,}000 questions, \RetrChecked{} have an answer that can be matched as a string, and \RetrBefore{} of these are answerable before any attack.
 
-Table~\ref{tab:retr} shows that every question the retriever really lost had been predicted, in all nine attacks, but most predicted failures did not happen: of the questions predicted to fail, the retriever lost only 6 of 15 under the exact attack with $K_{\max}=10$ and 12 of 48 with $K_{\max}=50$. With 50 facts, random facts on indexed paths did as much damage to BM25 as the optimal attack. For this retriever the model gives a pessimistic estimate, and optimality in the model does not carry over to it.
+Table~\ref{tab:retr} shows that the model overestimates the damage. Of the questions predicted to fail, the retriever lost only 6 of 15 under the exact attack with $K_{\max}=10$ and 12 of 48 with $K_{\max}=50$. In the other direction it misses little: every question lost under the exact and hub attacks had been predicted, and about 1\% of the losses under random attacks had not. The exact attack does hurt BM25 more than random facts on indexed paths, by 6 questions to 1.9 on average with ten facts. The advantage shrinks to 12 against 9.8 with 50 facts, where 26\% of the random draws do at least as much damage. For this retriever the model gives a pessimistic estimate, and an attack that is optimal in the model need not be optimal against it.
 
 \section{Limitations}
 The attacker and the defender are assumed to know the workload and its indexed paths; an attacker without this knowledge is weaker. Paths are fixed in advance, whereas a live retriever may find new ones after an attack. The stealth cost is a modelling choice and was not calibrated against a deployed monitor. Attacks remove facts from use; injecting false facts is a different threat. HotpotQA has little fallback in this construction and tests the coverage case more than the multi-path case. The problems are NP-hard, so the fact that they were solved here says nothing about every graph; where the defense search ran out of time we report the gap. No language model was run, so the results concern retrieval and not final answers.
@@ -160,7 +160,7 @@ For retrieval with indexed fallback paths, the structural attack problem can be 
 
 \appendix
 \section*{Formal results and reproduction}
-\texttt{lean/MoeaRedBlueProofs.lean} compiles with Lean 4.37.1 and no libraries. Sections~1--7 contain the 19 theorems of the first version. Sections~8--13 add 17: submodularity for single paths; Proposition~\ref{prop:nonsub} and the counterexamples to the earlier claim; the cost properties for costs in any ordered commutative ring, since $c(e)$ is not an integer; the size condition for crossover; hypervolume monotonicity for whole fronts, for natural-number costs only; what a heuristic attack does and does not show about a defense; and Theorems~\ref{thm:hit} and~\ref{thm:pack} with the validity of cut~(b). Theorem~\ref{thm:anti} is \texttt{blueteam\_max\_f1\_antitone}. The README lists the commands that regenerate every table and figure. Tables are generated from the result files, not typed.
+\texttt{lean/MoeaRedBlueProofs.lean} compiles with Lean 4.37.1 and no libraries. Sections~1--7 contain the 19 theorems of the first version. Sections~8--13 add 17: submodularity for single paths; Proposition~\ref{prop:nonsub} and the counterexamples to the earlier claim; the cost properties for costs in any linearly ordered commutative ring, since $c(e)$ is not an integer; the size condition for crossover; hypervolume monotonicity for whole fronts, for natural-number costs only; what a heuristic attack does and does not show about a defense; and Theorems~\ref{thm:hit} and~\ref{thm:pack} with the validity of cut~(b). Theorem~\ref{thm:anti} is \texttt{blueteam\_max\_f1\_antitone}. The README lists the commands that regenerate every table and figure. Tables are generated from the result files, not typed.
 
 \begin{thebibliography}{99}\footnotesize
 \bibitem{lewis2020rag} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Proc. NeurIPS}, vol. 33, 2020, pp. 9459--9474.

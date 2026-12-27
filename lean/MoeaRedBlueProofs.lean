@@ -4,7 +4,7 @@
   in pure Lean 4 (v4.37.1, zero external dependencies, zero sorry, standard axioms only).
 
   Sections 1-7 are the 19 theorems of the first version, unchanged. Sections 8-13 add 17 theorems
-  (V2.1-V2.17): when f1 is and is not submodular, stealth costs in any ordered commutative ring,
+  (V2.1-V2.17): when f1 is and is not submodular, stealth costs in any linearly ordered commutative ring,
   crossover size, whole-front hypervolume monotonicity, what a heuristic attack does and does not
   show about a defense, and the optimality criterion and bounds behind the exact Blue-Team lock.
   These are statements about the mathematical model. The Python code is tested, not verified.

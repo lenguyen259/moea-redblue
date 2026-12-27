@@ -113,17 +113,24 @@ def sensitivity_job(job) -> dict:
             "ratio_greedy_count": g.max_count, "exact_seconds": a.seconds}
 
 
-def retriever_table() -> pd.DataFrame:
+def retriever_table(draws: int = 200) -> pd.DataFrame:
+    """Counts per attack; the random attack is averaged over many draws."""
     from retriever import RetrieverCheck
     check, rows = RetrieverCheck(), []
     for k in (10, 20, 50):
         _, sim, model = setup("hotpotqa", 0, k)
         a = model.max_f1(time_limit=120)
         rng = np.random.default_rng(k)
-        sets = {"Exact": a.edges, "Random active facts": frozenset(int(e) for e in rng.choice(sim.active, k, replace=False)),
-                "Hub facts": bt.hub_lock(sim, k)}
-        for name, S in sets.items():
-            rows.append({"k_max": k, "attack": name, "model_disrupted_all": sim.f1_count(S), **check.compare(S, sim.disrupted(S))})
+        sets = {"Exact": [a.edges], "Hub facts": [bt.hub_lock(sim, k)],
+                "Random active facts": [frozenset(int(e) for e in rng.choice(sim.active, k, replace=False))
+                                        for _ in range(draws)]}
+        for name, attacks in sets.items():
+            runs = pd.DataFrame([{"model_disrupted_all": sim.f1_count(S), **check.compare(S, sim.disrupted(S))} for S in attacks])
+            rows.append({"k_max": k, "attack": name, "draws": len(runs), **runs.mean(), "lost_sd": runs.lost.std(),
+                         "share_losing_at_least_exact": np.nan, "lost_not_predicted_any_draw": int((runs.lost - runs.predicted_and_lost).sum())})
+            if name == "Exact":
+                exact_lost = runs.lost[0]
+            rows[-1]["share_losing_at_least_exact"] = float((runs.lost >= exact_lost).mean())
     return pd.DataFrame(rows)
 
 
@@ -160,12 +167,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", choices=[*DATASETS, "all"], default="all")
     ap.add_argument("--part", choices=["red", "blue", "blue-long", "sensitivity", "retriever", "figures", "all"], default="all",
-                    help="blue-long repeats the Synthetic B=10 cases with 1800 s each and is not part of all")
+                    help="blue-long repeats the Synthetic B=10 cases with a fixed 1800 s each and is not part of all")
     ap.add_argument("--seeds", type=int, default=30, help="Red-Team runs per dataset")
     ap.add_argument("--blue-seeds", type=int, default=5, help="Blue-Team workloads per dataset")
     ap.add_argument("--time-limit", type=float, default=300, help="seconds per optimal-lock search")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
+    needs = {"blue-long": "synthetic", "sensitivity": "jf17k", "retriever": "hotpotqa"}.get(args.part)
+    if needs and args.dataset not in ("all", needs):
+        ap.error(f"--part {args.part} only exists for --dataset {needs}")
     OUT.mkdir(exist_ok=True)
     names = DATASETS if args.dataset == "all" else (args.dataset,)
 
