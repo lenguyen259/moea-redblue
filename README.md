@@ -41,7 +41,7 @@ Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k 
 
 The exact front takes 5 to 10 s on average, MOEA-RedBlue about 1 s. On Synthetic, ratio-greedy is at least as good as the evolutionary method. At `K_max = 50` on JF17K the lead of MOEA-RedBlue over ratio-greedy is gone. Aware initialisation, duplicate demotion and crossover brought no benefit in the ablation.
 
-**Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). The criticality rule is averaged over ten evolutionary runs per workload. An interval is a proven lower bound and the best lock found within 300 s.
+**Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). The criticality rule is averaged over ten evolutionary runs per workload. Coverage locks the facts used by the most queries, ties broken by the number of paths and then by lower cost. An interval is a proven lower bound and the best lock found within 300 s.
 
 | Data | B | No lock | Optimal lock | Criticality (MOEA) | Coverage |
 | :--- | ---: | ---: | ---: | ---: | ---: |

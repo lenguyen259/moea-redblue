@@ -263,3 +263,17 @@ def test_fully_locked_paths_do_not_crash():
     sim = RetrievalSimulator(synthetic_hub_trap(1), 5)
     r = rt.MOEARedTeam(sim, seed=1, gens=10, aware_init=False, locked=sim.active).run()
     assert r.max_count == 0 and all(S for S, _, _ in r.sets)
+
+
+def test_tied_fronts_stay_optimal():
+    from experiments import tied_front
+    w = small(2)
+    w.graph.cost[:] = 1.0                                   # many ties
+    sim, model = RetrievalSimulator(w, 4), AttackModel(w, 4)
+    front = model.pareto_front()[0]
+    seen = set()
+    for s in range(8):
+        out = tied_front(sim, model, front, np.random.default_rng(s))
+        assert [(sim.f1_count(S) >= n, sim.f2(S)) for S, n, _ in out] == [(True, sim.f2(a.edges)) for a in front]
+        seen.add(tuple(S for S, _, _ in out))
+    assert len(seen) > 1

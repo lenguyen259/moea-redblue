@@ -60,7 +60,7 @@ def quality(out: Path):
 
 
 def defence_means(out: Path) -> pd.DataFrame:
-    """blue_summary.csv, with the locks that depend on chance averaged over all their draws."""
+    """blue_summary.csv, with the locks that depend on chance or ties averaged over all their draws."""
     df = pd.read_csv(out / "blue_summary.csv").set_index(["dataset", "budget", "strategy"])
     drawn = pd.read_csv(out / "blue_random.csv").groupby(["dataset", "budget", "strategy"]).residual_exact.mean()
     df.loc[drawn.index, "residual_exact"] = drawn

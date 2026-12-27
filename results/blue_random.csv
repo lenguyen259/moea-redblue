@@ -1,4 +1,14 @@
 dataset,seed,budget,strategy,draw,residual_exact
+hotpotqa,1,5,Exact-front criticality,0,16
+hotpotqa,1,5,Exact-front criticality,1,15
+hotpotqa,1,5,Exact-front criticality,2,16
+hotpotqa,1,5,Exact-front criticality,3,16
+hotpotqa,1,5,Exact-front criticality,4,16
+hotpotqa,1,5,Exact-front criticality,5,15
+hotpotqa,1,5,Exact-front criticality,6,15
+hotpotqa,1,5,Exact-front criticality,7,16
+hotpotqa,1,5,Exact-front criticality,8,15
+hotpotqa,1,5,Exact-front criticality,9,16
 hotpotqa,1,5,MOEA-Blue,0,15
 hotpotqa,1,5,MOEA-Blue,1,15
 hotpotqa,1,5,MOEA-Blue,2,15
@@ -29,6 +39,16 @@ hotpotqa,1,5,Random-Lock,6,20
 hotpotqa,1,5,Random-Lock,7,20
 hotpotqa,1,5,Random-Lock,8,20
 hotpotqa,1,5,Random-Lock,9,20
+hotpotqa,1,10,Exact-front criticality,0,13
+hotpotqa,1,10,Exact-front criticality,1,14
+hotpotqa,1,10,Exact-front criticality,2,13
+hotpotqa,1,10,Exact-front criticality,3,13
+hotpotqa,1,10,Exact-front criticality,4,13
+hotpotqa,1,10,Exact-front criticality,5,13
+hotpotqa,1,10,Exact-front criticality,6,14
+hotpotqa,1,10,Exact-front criticality,7,13
+hotpotqa,1,10,Exact-front criticality,8,14
+hotpotqa,1,10,Exact-front criticality,9,13
 hotpotqa,1,10,MOEA-Blue,0,15
 hotpotqa,1,10,MOEA-Blue,1,15
 hotpotqa,1,10,MOEA-Blue,2,15
@@ -59,6 +79,16 @@ hotpotqa,1,10,Random-Lock,6,20
 hotpotqa,1,10,Random-Lock,7,20
 hotpotqa,1,10,Random-Lock,8,20
 hotpotqa,1,10,Random-Lock,9,20
+hotpotqa,1,20,Exact-front criticality,0,10
+hotpotqa,1,20,Exact-front criticality,1,10
+hotpotqa,1,20,Exact-front criticality,2,10
+hotpotqa,1,20,Exact-front criticality,3,10
+hotpotqa,1,20,Exact-front criticality,4,10
+hotpotqa,1,20,Exact-front criticality,5,10
+hotpotqa,1,20,Exact-front criticality,6,10
+hotpotqa,1,20,Exact-front criticality,7,10
+hotpotqa,1,20,Exact-front criticality,8,10
+hotpotqa,1,20,Exact-front criticality,9,10
 hotpotqa,1,20,MOEA-Blue,0,13
 hotpotqa,1,20,MOEA-Blue,1,14
 hotpotqa,1,20,MOEA-Blue,2,14
@@ -89,6 +119,56 @@ hotpotqa,1,20,Random-Lock,6,20
 hotpotqa,1,20,Random-Lock,7,20
 hotpotqa,1,20,Random-Lock,8,20
 hotpotqa,1,20,Random-Lock,9,20
+jf17k,1,5,Exact-front criticality,0,13
+jf17k,1,5,Exact-front criticality,1,13
+jf17k,1,5,Exact-front criticality,2,13
+jf17k,1,5,Exact-front criticality,3,13
+jf17k,1,5,Exact-front criticality,4,13
+jf17k,1,5,Exact-front criticality,5,13
+jf17k,1,5,Exact-front criticality,6,13
+jf17k,1,5,Exact-front criticality,7,13
+jf17k,1,5,Exact-front criticality,8,13
+jf17k,1,5,Exact-front criticality,9,13
+jf17k,2,5,Exact-front criticality,0,14
+jf17k,2,5,Exact-front criticality,1,14
+jf17k,2,5,Exact-front criticality,2,14
+jf17k,2,5,Exact-front criticality,3,14
+jf17k,2,5,Exact-front criticality,4,14
+jf17k,2,5,Exact-front criticality,5,14
+jf17k,2,5,Exact-front criticality,6,14
+jf17k,2,5,Exact-front criticality,7,14
+jf17k,2,5,Exact-front criticality,8,14
+jf17k,2,5,Exact-front criticality,9,14
+jf17k,3,5,Exact-front criticality,0,11
+jf17k,3,5,Exact-front criticality,1,11
+jf17k,3,5,Exact-front criticality,2,11
+jf17k,3,5,Exact-front criticality,3,11
+jf17k,3,5,Exact-front criticality,4,11
+jf17k,3,5,Exact-front criticality,5,11
+jf17k,3,5,Exact-front criticality,6,11
+jf17k,3,5,Exact-front criticality,7,11
+jf17k,3,5,Exact-front criticality,8,11
+jf17k,3,5,Exact-front criticality,9,11
+jf17k,4,5,Exact-front criticality,0,11
+jf17k,4,5,Exact-front criticality,1,11
+jf17k,4,5,Exact-front criticality,2,11
+jf17k,4,5,Exact-front criticality,3,11
+jf17k,4,5,Exact-front criticality,4,11
+jf17k,4,5,Exact-front criticality,5,11
+jf17k,4,5,Exact-front criticality,6,11
+jf17k,4,5,Exact-front criticality,7,11
+jf17k,4,5,Exact-front criticality,8,11
+jf17k,4,5,Exact-front criticality,9,11
+jf17k,5,5,Exact-front criticality,0,13
+jf17k,5,5,Exact-front criticality,1,13
+jf17k,5,5,Exact-front criticality,2,13
+jf17k,5,5,Exact-front criticality,3,13
+jf17k,5,5,Exact-front criticality,4,13
+jf17k,5,5,Exact-front criticality,5,13
+jf17k,5,5,Exact-front criticality,6,13
+jf17k,5,5,Exact-front criticality,7,13
+jf17k,5,5,Exact-front criticality,8,13
+jf17k,5,5,Exact-front criticality,9,13
 jf17k,1,5,MOEA-Blue,0,13
 jf17k,1,5,MOEA-Blue,1,13
 jf17k,1,5,MOEA-Blue,2,13
@@ -239,6 +319,56 @@ jf17k,5,5,Random-Lock,6,14
 jf17k,5,5,Random-Lock,7,14
 jf17k,5,5,Random-Lock,8,14
 jf17k,5,5,Random-Lock,9,14
+jf17k,1,10,Exact-front criticality,0,11
+jf17k,1,10,Exact-front criticality,1,11
+jf17k,1,10,Exact-front criticality,2,11
+jf17k,1,10,Exact-front criticality,3,11
+jf17k,1,10,Exact-front criticality,4,11
+jf17k,1,10,Exact-front criticality,5,11
+jf17k,1,10,Exact-front criticality,6,11
+jf17k,1,10,Exact-front criticality,7,11
+jf17k,1,10,Exact-front criticality,8,11
+jf17k,1,10,Exact-front criticality,9,11
+jf17k,2,10,Exact-front criticality,0,12
+jf17k,2,10,Exact-front criticality,1,12
+jf17k,2,10,Exact-front criticality,2,12
+jf17k,2,10,Exact-front criticality,3,12
+jf17k,2,10,Exact-front criticality,4,12
+jf17k,2,10,Exact-front criticality,5,12
+jf17k,2,10,Exact-front criticality,6,12
+jf17k,2,10,Exact-front criticality,7,12
+jf17k,2,10,Exact-front criticality,8,12
+jf17k,2,10,Exact-front criticality,9,12
+jf17k,3,10,Exact-front criticality,0,10
+jf17k,3,10,Exact-front criticality,1,10
+jf17k,3,10,Exact-front criticality,2,10
+jf17k,3,10,Exact-front criticality,3,10
+jf17k,3,10,Exact-front criticality,4,10
+jf17k,3,10,Exact-front criticality,5,10
+jf17k,3,10,Exact-front criticality,6,10
+jf17k,3,10,Exact-front criticality,7,10
+jf17k,3,10,Exact-front criticality,8,10
+jf17k,3,10,Exact-front criticality,9,10
+jf17k,4,10,Exact-front criticality,0,10
+jf17k,4,10,Exact-front criticality,1,10
+jf17k,4,10,Exact-front criticality,2,10
+jf17k,4,10,Exact-front criticality,3,10
+jf17k,4,10,Exact-front criticality,4,10
+jf17k,4,10,Exact-front criticality,5,10
+jf17k,4,10,Exact-front criticality,6,10
+jf17k,4,10,Exact-front criticality,7,10
+jf17k,4,10,Exact-front criticality,8,10
+jf17k,4,10,Exact-front criticality,9,10
+jf17k,5,10,Exact-front criticality,0,12
+jf17k,5,10,Exact-front criticality,1,12
+jf17k,5,10,Exact-front criticality,2,12
+jf17k,5,10,Exact-front criticality,3,12
+jf17k,5,10,Exact-front criticality,4,12
+jf17k,5,10,Exact-front criticality,5,12
+jf17k,5,10,Exact-front criticality,6,12
+jf17k,5,10,Exact-front criticality,7,12
+jf17k,5,10,Exact-front criticality,8,12
+jf17k,5,10,Exact-front criticality,9,12
 jf17k,1,10,MOEA-Blue,0,11
 jf17k,1,10,MOEA-Blue,1,11
 jf17k,1,10,MOEA-Blue,2,12
@@ -389,6 +519,56 @@ jf17k,5,10,Random-Lock,6,14
 jf17k,5,10,Random-Lock,7,14
 jf17k,5,10,Random-Lock,8,14
 jf17k,5,10,Random-Lock,9,14
+jf17k,1,20,Exact-front criticality,0,10
+jf17k,1,20,Exact-front criticality,1,10
+jf17k,1,20,Exact-front criticality,2,10
+jf17k,1,20,Exact-front criticality,3,10
+jf17k,1,20,Exact-front criticality,4,10
+jf17k,1,20,Exact-front criticality,5,10
+jf17k,1,20,Exact-front criticality,6,10
+jf17k,1,20,Exact-front criticality,7,10
+jf17k,1,20,Exact-front criticality,8,10
+jf17k,1,20,Exact-front criticality,9,10
+jf17k,2,20,Exact-front criticality,0,10
+jf17k,2,20,Exact-front criticality,1,10
+jf17k,2,20,Exact-front criticality,2,10
+jf17k,2,20,Exact-front criticality,3,10
+jf17k,2,20,Exact-front criticality,4,10
+jf17k,2,20,Exact-front criticality,5,10
+jf17k,2,20,Exact-front criticality,6,10
+jf17k,2,20,Exact-front criticality,7,10
+jf17k,2,20,Exact-front criticality,8,10
+jf17k,2,20,Exact-front criticality,9,10
+jf17k,3,20,Exact-front criticality,0,10
+jf17k,3,20,Exact-front criticality,1,10
+jf17k,3,20,Exact-front criticality,2,10
+jf17k,3,20,Exact-front criticality,3,10
+jf17k,3,20,Exact-front criticality,4,10
+jf17k,3,20,Exact-front criticality,5,10
+jf17k,3,20,Exact-front criticality,6,10
+jf17k,3,20,Exact-front criticality,7,10
+jf17k,3,20,Exact-front criticality,8,10
+jf17k,3,20,Exact-front criticality,9,10
+jf17k,4,20,Exact-front criticality,0,10
+jf17k,4,20,Exact-front criticality,1,10
+jf17k,4,20,Exact-front criticality,2,10
+jf17k,4,20,Exact-front criticality,3,10
+jf17k,4,20,Exact-front criticality,4,10
+jf17k,4,20,Exact-front criticality,5,10
+jf17k,4,20,Exact-front criticality,6,10
+jf17k,4,20,Exact-front criticality,7,10
+jf17k,4,20,Exact-front criticality,8,10
+jf17k,4,20,Exact-front criticality,9,10
+jf17k,5,20,Exact-front criticality,0,10
+jf17k,5,20,Exact-front criticality,1,10
+jf17k,5,20,Exact-front criticality,2,10
+jf17k,5,20,Exact-front criticality,3,10
+jf17k,5,20,Exact-front criticality,4,10
+jf17k,5,20,Exact-front criticality,5,10
+jf17k,5,20,Exact-front criticality,6,10
+jf17k,5,20,Exact-front criticality,7,10
+jf17k,5,20,Exact-front criticality,8,10
+jf17k,5,20,Exact-front criticality,9,10
 jf17k,1,20,MOEA-Blue,0,10
 jf17k,1,20,MOEA-Blue,1,10
 jf17k,1,20,MOEA-Blue,2,10
@@ -539,6 +719,56 @@ jf17k,5,20,Random-Lock,6,14
 jf17k,5,20,Random-Lock,7,14
 jf17k,5,20,Random-Lock,8,14
 jf17k,5,20,Random-Lock,9,14
+synthetic,1,5,Exact-front criticality,0,119
+synthetic,1,5,Exact-front criticality,1,119
+synthetic,1,5,Exact-front criticality,2,119
+synthetic,1,5,Exact-front criticality,3,119
+synthetic,1,5,Exact-front criticality,4,119
+synthetic,1,5,Exact-front criticality,5,119
+synthetic,1,5,Exact-front criticality,6,119
+synthetic,1,5,Exact-front criticality,7,119
+synthetic,1,5,Exact-front criticality,8,119
+synthetic,1,5,Exact-front criticality,9,119
+synthetic,2,5,Exact-front criticality,0,112
+synthetic,2,5,Exact-front criticality,1,112
+synthetic,2,5,Exact-front criticality,2,112
+synthetic,2,5,Exact-front criticality,3,112
+synthetic,2,5,Exact-front criticality,4,112
+synthetic,2,5,Exact-front criticality,5,112
+synthetic,2,5,Exact-front criticality,6,112
+synthetic,2,5,Exact-front criticality,7,112
+synthetic,2,5,Exact-front criticality,8,112
+synthetic,2,5,Exact-front criticality,9,112
+synthetic,3,5,Exact-front criticality,0,117
+synthetic,3,5,Exact-front criticality,1,117
+synthetic,3,5,Exact-front criticality,2,117
+synthetic,3,5,Exact-front criticality,3,117
+synthetic,3,5,Exact-front criticality,4,117
+synthetic,3,5,Exact-front criticality,5,117
+synthetic,3,5,Exact-front criticality,6,117
+synthetic,3,5,Exact-front criticality,7,117
+synthetic,3,5,Exact-front criticality,8,117
+synthetic,3,5,Exact-front criticality,9,117
+synthetic,4,5,Exact-front criticality,0,100
+synthetic,4,5,Exact-front criticality,1,100
+synthetic,4,5,Exact-front criticality,2,100
+synthetic,4,5,Exact-front criticality,3,100
+synthetic,4,5,Exact-front criticality,4,100
+synthetic,4,5,Exact-front criticality,5,100
+synthetic,4,5,Exact-front criticality,6,100
+synthetic,4,5,Exact-front criticality,7,100
+synthetic,4,5,Exact-front criticality,8,100
+synthetic,4,5,Exact-front criticality,9,100
+synthetic,5,5,Exact-front criticality,0,115
+synthetic,5,5,Exact-front criticality,1,115
+synthetic,5,5,Exact-front criticality,2,115
+synthetic,5,5,Exact-front criticality,3,115
+synthetic,5,5,Exact-front criticality,4,115
+synthetic,5,5,Exact-front criticality,5,115
+synthetic,5,5,Exact-front criticality,6,115
+synthetic,5,5,Exact-front criticality,7,115
+synthetic,5,5,Exact-front criticality,8,115
+synthetic,5,5,Exact-front criticality,9,115
 synthetic,1,5,MOEA-Blue,0,110
 synthetic,1,5,MOEA-Blue,1,110
 synthetic,1,5,MOEA-Blue,2,110
@@ -689,6 +919,56 @@ synthetic,5,5,Random-Lock,6,168
 synthetic,5,5,Random-Lock,7,168
 synthetic,5,5,Random-Lock,8,168
 synthetic,5,5,Random-Lock,9,168
+synthetic,1,10,Exact-front criticality,0,99
+synthetic,1,10,Exact-front criticality,1,99
+synthetic,1,10,Exact-front criticality,2,99
+synthetic,1,10,Exact-front criticality,3,99
+synthetic,1,10,Exact-front criticality,4,99
+synthetic,1,10,Exact-front criticality,5,99
+synthetic,1,10,Exact-front criticality,6,99
+synthetic,1,10,Exact-front criticality,7,99
+synthetic,1,10,Exact-front criticality,8,99
+synthetic,1,10,Exact-front criticality,9,99
+synthetic,2,10,Exact-front criticality,0,94
+synthetic,2,10,Exact-front criticality,1,94
+synthetic,2,10,Exact-front criticality,2,94
+synthetic,2,10,Exact-front criticality,3,94
+synthetic,2,10,Exact-front criticality,4,94
+synthetic,2,10,Exact-front criticality,5,94
+synthetic,2,10,Exact-front criticality,6,94
+synthetic,2,10,Exact-front criticality,7,94
+synthetic,2,10,Exact-front criticality,8,94
+synthetic,2,10,Exact-front criticality,9,94
+synthetic,3,10,Exact-front criticality,0,78
+synthetic,3,10,Exact-front criticality,1,78
+synthetic,3,10,Exact-front criticality,2,78
+synthetic,3,10,Exact-front criticality,3,78
+synthetic,3,10,Exact-front criticality,4,78
+synthetic,3,10,Exact-front criticality,5,78
+synthetic,3,10,Exact-front criticality,6,78
+synthetic,3,10,Exact-front criticality,7,78
+synthetic,3,10,Exact-front criticality,8,78
+synthetic,3,10,Exact-front criticality,9,78
+synthetic,4,10,Exact-front criticality,0,75
+synthetic,4,10,Exact-front criticality,1,75
+synthetic,4,10,Exact-front criticality,2,75
+synthetic,4,10,Exact-front criticality,3,75
+synthetic,4,10,Exact-front criticality,4,75
+synthetic,4,10,Exact-front criticality,5,75
+synthetic,4,10,Exact-front criticality,6,75
+synthetic,4,10,Exact-front criticality,7,75
+synthetic,4,10,Exact-front criticality,8,75
+synthetic,4,10,Exact-front criticality,9,75
+synthetic,5,10,Exact-front criticality,0,95
+synthetic,5,10,Exact-front criticality,1,95
+synthetic,5,10,Exact-front criticality,2,95
+synthetic,5,10,Exact-front criticality,3,95
+synthetic,5,10,Exact-front criticality,4,95
+synthetic,5,10,Exact-front criticality,5,95
+synthetic,5,10,Exact-front criticality,6,95
+synthetic,5,10,Exact-front criticality,7,95
+synthetic,5,10,Exact-front criticality,8,95
+synthetic,5,10,Exact-front criticality,9,95
 synthetic,1,10,MOEA-Blue,0,106
 synthetic,1,10,MOEA-Blue,1,94
 synthetic,1,10,MOEA-Blue,2,94
@@ -839,6 +1119,56 @@ synthetic,5,10,Random-Lock,6,168
 synthetic,5,10,Random-Lock,7,168
 synthetic,5,10,Random-Lock,8,168
 synthetic,5,10,Random-Lock,9,168
+synthetic,1,20,Exact-front criticality,0,72
+synthetic,1,20,Exact-front criticality,1,72
+synthetic,1,20,Exact-front criticality,2,72
+synthetic,1,20,Exact-front criticality,3,72
+synthetic,1,20,Exact-front criticality,4,72
+synthetic,1,20,Exact-front criticality,5,72
+synthetic,1,20,Exact-front criticality,6,72
+synthetic,1,20,Exact-front criticality,7,72
+synthetic,1,20,Exact-front criticality,8,72
+synthetic,1,20,Exact-front criticality,9,72
+synthetic,2,20,Exact-front criticality,0,66
+synthetic,2,20,Exact-front criticality,1,66
+synthetic,2,20,Exact-front criticality,2,66
+synthetic,2,20,Exact-front criticality,3,66
+synthetic,2,20,Exact-front criticality,4,66
+synthetic,2,20,Exact-front criticality,5,66
+synthetic,2,20,Exact-front criticality,6,66
+synthetic,2,20,Exact-front criticality,7,66
+synthetic,2,20,Exact-front criticality,8,66
+synthetic,2,20,Exact-front criticality,9,66
+synthetic,3,20,Exact-front criticality,0,57
+synthetic,3,20,Exact-front criticality,1,57
+synthetic,3,20,Exact-front criticality,2,57
+synthetic,3,20,Exact-front criticality,3,57
+synthetic,3,20,Exact-front criticality,4,57
+synthetic,3,20,Exact-front criticality,5,57
+synthetic,3,20,Exact-front criticality,6,57
+synthetic,3,20,Exact-front criticality,7,57
+synthetic,3,20,Exact-front criticality,8,57
+synthetic,3,20,Exact-front criticality,9,57
+synthetic,4,20,Exact-front criticality,0,55
+synthetic,4,20,Exact-front criticality,1,55
+synthetic,4,20,Exact-front criticality,2,55
+synthetic,4,20,Exact-front criticality,3,55
+synthetic,4,20,Exact-front criticality,4,55
+synthetic,4,20,Exact-front criticality,5,55
+synthetic,4,20,Exact-front criticality,6,55
+synthetic,4,20,Exact-front criticality,7,55
+synthetic,4,20,Exact-front criticality,8,55
+synthetic,4,20,Exact-front criticality,9,55
+synthetic,5,20,Exact-front criticality,0,61
+synthetic,5,20,Exact-front criticality,1,61
+synthetic,5,20,Exact-front criticality,2,61
+synthetic,5,20,Exact-front criticality,3,61
+synthetic,5,20,Exact-front criticality,4,61
+synthetic,5,20,Exact-front criticality,5,61
+synthetic,5,20,Exact-front criticality,6,61
+synthetic,5,20,Exact-front criticality,7,61
+synthetic,5,20,Exact-front criticality,8,61
+synthetic,5,20,Exact-front criticality,9,61
 synthetic,1,20,MOEA-Blue,0,72
 synthetic,1,20,MOEA-Blue,1,72
 synthetic,1,20,MOEA-Blue,2,72

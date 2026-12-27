@@ -7,10 +7,13 @@ HotpotQA is one fixed workload, so there the seeds only change the randomised me
 from __future__ import annotations
 
 import argparse
+import copy
+import os
 import time
 from multiprocessing import Pool
 from pathlib import Path
 
+os.environ.setdefault("OMP_NUM_THREADS", "1")               # one thread per worker; must precede numpy
 import numpy as np
 import pandas as pd
 from scipy.stats import wilcoxon
@@ -95,13 +98,31 @@ def blue_job(job) -> list[dict]:
     return rows
 
 
+def tied_front(sim, model, front, rng) -> list[tuple]:
+    """Another optimal front: small random cost changes let the solver pick other sets among ties.
+
+    A set is taken only if its true cost equals the optimum; otherwise the original one is kept.
+    """
+    noisy = copy.copy(model)
+    noisy.cost = model.cost * (1 + 1e-5 * rng.random(len(model.cost)))
+    found = {a.count: a.edges for a in noisy.pareto_front()[0]}
+    out = []
+    for a in front:
+        S, best = found.get(a.count, a.edges), sim.f2(a.edges)
+        S = S if abs(sim.f2(S) - best) < 1e-9 else a.edges
+        out.append((S, a.count, best))
+    return out
+
+
 def random_lock_job(job) -> list[dict]:
-    """Locks that depend on chance, drawn several times; blue_job has one draw of each."""
+    """Locks that depend on chance or on ties, drawn several times; blue_job has one draw of each."""
     dataset, seed, draw = job
     _, sim, model = setup(dataset, seed)
     front, rows, s = rt.MOEARedTeam(sim, seed=1000 * seed + draw).run().sets, [], 1000 * seed + draw
+    exact_front = tied_front(sim, model, model.pareto_front()[0], np.random.default_rng(s))
     for b in (5, 10, 20):
         for name, D in (("MOEA-Blue", bt.criticality_lock(sim, front, b)), ("Random-Lock", bt.random_lock(sim, b, s)),
+                        ("Exact-front criticality", bt.criticality_lock(sim, exact_front, b)),
                         ("Random-Active-Lock", bt.random_active_lock(sim, b, s))):
             rows.append({"dataset": dataset, "seed": seed, "budget": b, "strategy": name, "draw": draw,
                          "residual_exact": model.max_f1(D).count})

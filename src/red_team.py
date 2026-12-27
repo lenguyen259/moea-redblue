@@ -85,7 +85,7 @@ class MOEARedTeam:
         self.free = np.setdiff1d(np.arange(sim.m), sorted(self.locked))
         self.active = np.setdiff1d(sim.active, sorted(self.locked))
         if not len(self.free) or (aware_init and not len(self.active)):
-            raise ValueError("the lock leaves no edge to attack")
+            raise ValueError("the lock leaves no edge on any path to attack")
         w = sim.coverage[self.active] / sim.cost[self.active]
         self.active_p = w / w.sum()
         self.H = sim.workload.graph.H
