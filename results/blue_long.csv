@@ -1,0 +1,6 @@
+dataset,seed,budget,strategy,base,residual_exact,reduction_pct,residual_v1_reattack,optimal_lower_bound,optimal_upper_bound,seconds
+synthetic,1,10,Optimal-Lock,190,73,61.57894737,46,73,73,1084.6129
+synthetic,2,10,Optimal-Lock,175,74,57.71428571,46,74,74,965.7812976
+synthetic,3,10,Optimal-Lock,193,69,64.24870466,59,69,69,209.034632
+synthetic,4,10,Optimal-Lock,166,63,62.04819277,48.33333333,63,63,911.1140967
+synthetic,5,10,Optimal-Lock,168,67,60.11904762,44,67,67,1477.21716

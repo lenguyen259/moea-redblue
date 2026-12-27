@@ -19,6 +19,7 @@ python3 data/download_data.py          # JF17K and a 1,000-question HotpotQA sam
 pytest tests                           # under a minute
 
 python3 src/experiments.py             # everything below, about an hour on 4 cores
+python3 src/experiments.py --part blue-long   # optional, 30 more minutes: Synthetic, B = 10
 python3 src/tables.py                  # LaTeX tables from results/*.csv
 cd paper && pdflatex main && pdflatex main && mv main.pdf MOEA_RedBlue_v2.pdf && cd ..
 
@@ -54,7 +55,7 @@ The exact front takes 5 to 10 s on average, MOEA-RedBlue about 1 s. On Synthetic
 | | 10 | 178.4 | **64.6 to 69.2** | 88.2 | 83.8 |
 | | 20 | 178.4 | **28.6 to 54.6** | 63.4 | 62.2 |
 
-All 18 defense problems on JF17K and HotpotQA are certified optimal. On Synthetic, 6 of 15 are; the rest have the gaps shown. Locking hub facts does not help on any dataset.
+All 18 defense problems on JF17K and HotpotQA are certified optimal. On Synthetic, 6 of 15 are certified within 300 s. With 30 minutes per case (`--part blue-long`, `results/blue_long.csv`) all five with B=10 are, at the same 69.2 queries. The five with B=20 remain open, with the gap shown. Locking hub facts does not help on any dataset.
 
 ## What is and is not guaranteed
 

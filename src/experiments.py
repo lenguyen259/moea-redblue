@@ -160,7 +160,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", choices=[*DATASETS, "all"], default="all")
     ap.add_argument("--part", choices=["red", "blue", "blue-long", "sensitivity", "retriever", "figures", "all"], default="all",
-                    help="blue-long repeats the open Synthetic B=10 cases with 1800 s each and is not part of all")
+                    help="blue-long repeats the Synthetic B=10 cases with 1800 s each and is not part of all")
     ap.add_argument("--seeds", type=int, default=30, help="Red-Team runs per dataset")
     ap.add_argument("--blue-seeds", type=int, default=5, help="Blue-Team workloads per dataset")
     ap.add_argument("--time-limit", type=float, default=300, help="seconds per optimal-lock search")
