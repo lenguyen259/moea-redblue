@@ -29,11 +29,11 @@ Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k 
 
 ## Results
 
-**Attack**, means over 30 runs, `K_max = 10`. HV is the hypervolume as a share of the proven optimum; "max" is the largest number of disrupted queries.
+**Attack**, means over 30 runs, `K_max = 10`. JF17K and Synthetic use a new workload in every run; HotpotQA is one fixed workload. HV is the hypervolume as a share of the proven optimum; "max" is the largest number of disrupted queries.
 
 | Method | Synthetic HV / max | JF17K HV / max | HotpotQA HV / max |
 | :--- | :---: | :---: | :---: |
-| Exact (proven in 90 of 90 runs) | 100% / 179.3 | 100% / 15.7 | 100% / 20.0 |
+| Exact (proven on all 61 workloads) | 100% / 179.3 | 100% / 15.7 | 100% / 20.0 |
 | **MOEA-RedBlue** | 96.6% / 172.1 | **96.7% / 14.9** | **90.7% / 17.1** |
 | First version's operators | 81.1% / 140.7 | 77.7% / 11.5 | 69.2% / 12.5 |
 | Ratio-Greedy | **98.9% / 177.7** | 84.9% / 12.5 | 81.7% / 15.0 |

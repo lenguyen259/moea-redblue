@@ -68,8 +68,8 @@ class MOEARedTeam:
     """NSGA-II over edge sets with hypergraph-aware initialisation and mutation.
 
     completion=True adds two mutations that the first version of the paper did not have:
-    "complete" picks an undisrupted query and adds a cheapest edge set that breaks all of its
-    surviving paths (a gain that single-edge moves cannot see); "exchange" drops an edge and adds
+    "complete" picks a random query and, if it is not disrupted yet, adds a cheapest edge set that breaks all of its
+    surviving paths (a gain that single-edge moves cannot see); "exchange" may drop an edge (always when the set is full) and adds
     one of the edges with the best exact gain / cost^u, where u is 0 half of the time and uniform in
     [0, 1] otherwise, which covers the whole trade-off between disruption and stealth.
     """

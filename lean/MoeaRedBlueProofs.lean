@@ -3,7 +3,7 @@
   Formal mathematical verification of MOEA-RedBlue formulas and invariants
   in pure Lean 4 (v4.37.1, zero external dependencies, zero sorry, standard axioms only).
 
-  Sections 1-7 are the 19 theorems of the first version, unchanged. Sections 8-14 add 17 theorems
+  Sections 1-7 are the 19 theorems of the first version, unchanged. Sections 8-13 add 17 theorems
   (V2.1-V2.17): when f1 is and is not submodular, stealth costs in any ordered commutative ring,
   crossover size, whole-front hypervolume monotonicity, what a heuristic attack does and does not
   show about a defense, and the optimality criterion and bounds behind the exact Blue-Team lock.
@@ -913,7 +913,8 @@ theorem sumFrom_congr {g h : Nat → Nat} :
     rw [H lo (Nat.le_refl _), sumFrom_congr n (lo + 1) (fun i hi => H i (by omega))]
 
 /-- V2.11: the sweep formula `hv2dSum` used in V1 equals the union-of-boxes area on any
-    sorted front, so V2.10 applies to the quantity actually reported. -/
+    sorted front, so V2.10 applies to that formula too. Costs are natural numbers here; the reported
+    hypervolume uses real costs, for which this file proves nothing. -/
 theorem hv2dSum_eq_hvExact (ref : Nat) :
     ∀ (A : List (Nat × Nat)) (prev n : Nat), SortedFront prev A →
       (∀ a ∈ A, a.1 ≤ prev + n) →
@@ -985,7 +986,7 @@ theorem certified_reduction (Q : List (List (List Nat))) {F : List (List Nat)}
   have := heuristic_is_lower_bound Q h1 hD1
   omega
 
--- Section 14: Exact Blue-Team lock (the basis of `optimal_lock` in src/blue_team.py)
+-- Section 13: Exact Blue-Team lock (the basis of `optimal_lock` in src/blue_team.py)
 
 theorem opt_le_iff (Q : List (List (List Nat))) (D : List Nat) (t : Nat) :
     ∀ F : List (List Nat),
