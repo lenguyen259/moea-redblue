@@ -66,7 +66,7 @@ All 18 defense problems on JF17K and HotpotQA are certified optimal. On Syntheti
 
 ## Changes from the first version
 
-The repository used to contain a PDF, plots and two tables, but no code. The code here was written from the paper's description. Its numbers are **not** a reproduction of the first version's, because the original workloads were not available. The old files are in [`results/v1_unreproduced`](results/v1_unreproduced) and `paper/MOEA_RedBlue_IEEE_CEC.pdf`. Claims that were corrected:
+The repository used to contain a PDF, plots and two tables, but no code. The code here was written from the paper's description. Its numbers are **not** a reproduction of the first version's, because the original workloads were not available. The old files are in [`results/v1_unreproduced`](results/v1_unreproduced), and in `paper/` as `MOEA_RedBlue_IEEE_CEC.pdf` and `fig_*.pdf`. Claims that were corrected:
 
 - `f1` with two or more fallback paths is *sometimes* not submodular, not always. The condition is now stated and proved.
 - The old defense was measured with a heuristic attacker, which can only understate the damage that remains.
