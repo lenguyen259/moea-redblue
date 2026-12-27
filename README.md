@@ -39,7 +39,7 @@ Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k 
 | First version's operators | 81.1% / 140.7 | 77.7% / 11.5 | 69.2% / 12.5 |
 | Ratio-Greedy | **98.9% / 177.7** | 84.9% / 12.5 | 81.7% / 15.0 |
 
-The exact front takes 5 to 10 s on average, MOEA-RedBlue about 1 s. On Synthetic, ratio-greedy is at least as good as the evolutionary method. Aware initialisation, duplicate demotion and crossover brought no benefit in the ablation.
+The exact front takes 5 to 10 s on average, MOEA-RedBlue about 1 s. On Synthetic, ratio-greedy is at least as good as the evolutionary method. At `K_max = 50` on JF17K its lead over ratio-greedy is gone. Aware initialisation, duplicate demotion and crossover brought no benefit in the ablation.
 
 **Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). An interval is a proven lower bound and the best lock found within 300 s.
 
@@ -62,7 +62,7 @@ All 18 defense problems on JF17K and HotpotQA are certified optimal. On Syntheti
 - **Proven by the solver.** "Exact" means that HiGHS proved optimality with a zero relative gap. Every returned attack is evaluated again outside the solver. The guarantee is subject to the solver's numerical tolerances.
 - **Proven in Lean.** 36 theorems, plus helper lemmas, about the *model*: the first version's 19, unchanged, and 17 new ones, including the criterion that makes a lock optimal. Lean does not verify the Python code, which is tested against brute force on small instances.
 - **Not guaranteed.** The problems are NP-hard, so another graph may take too long. Only the lock search has a time limit, after which it returns bounds; the attack programs run until they are solved unless a `time_limit` is passed to them. The retriever's paths are fixed in advance, and the attacker is assumed to know them.
-- **A pessimistic model.** A BM25 retriever on the same questions loses far fewer answers than the model predicts (see the paper).
+- **Lost evidence, not lost answers.** With a BM25 retriever the model predicts well which questions lose every complete reasoning path. If one paragraph with the answer is enough, far fewer questions fail than it predicts (see the paper).
 
 ## Changes from the first version
 

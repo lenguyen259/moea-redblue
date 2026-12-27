@@ -252,7 +252,7 @@ def completion_greedy(sim: RetrievalSimulator, locked=()) -> Result:
 def hub_greedy(sim: RetrievalSimulator, locked=()) -> Result:
     t0, lock = time.perf_counter(), set(locked)
     order = [int(e) for e in np.argsort(-sim.workload.graph.mean_degree, kind="stable") if int(e) not in lock]
-    sets = [frozenset(order[:k]) for k in range(1, sim.k_max + 1)]
+    sets = [frozenset(order[:k]) for k in range(1, min(sim.k_max, len(order)) + 1)]
     return _result("Hub-Greedy", sim, [(S, sim.f1_count(S), sim.f2(S)) for S in sets], t0)
 
 

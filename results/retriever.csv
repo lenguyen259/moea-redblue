@@ -1,10 +1,10 @@
-k_max,attack,draws,model_disrupted_all,checked,answerable_before,answerable_after,lost,predicted,predicted_and_lost,lost_sd,share_losing_at_least_exact,lost_not_predicted_any_draw
-10,Exact,1,20.0,936.0,770.0,764.0,6.0,15.0,6.0,,1.0,0
-10,Hub facts,1,5.0,936.0,770.0,768.0,2.0,4.0,2.0,,0.0,0
-10,Random active facts,200,8.265,936.0,770.0,768.18,1.925,6.075,1.88,1.23572248108192,0.0,9
-20,Exact,1,30.0,936.0,770.0,764.0,6.0,21.0,6.0,,1.0,0
-20,Hub facts,1,5.0,936.0,770.0,768.0,2.0,4.0,2.0,,0.0,0
-20,Random active facts,200,16.66,936.0,770.0,766.36,3.835,12.325,3.79,1.7701531603381886,0.16,9
-50,Exact,1,60.0,936.0,770.0,758.0,12.0,48.0,12.0,,1.0,0
-50,Hub facts,1,14.0,936.0,770.0,765.0,6.0,12.0,6.0,,0.0,0
-50,Random active facts,200,41.415,936.0,770.0,760.55,9.825,30.845,9.735,2.5091540947811044,0.26,18
+k_max,attack,draws,model_disrupted,checked,answer_before,answer_predicted,answer_lost,answer_lost_and_predicted,path_before,path_predicted,path_lost,path_lost_and_predicted,answer_lost_min,answer_lost_max,share_at_least_mean_optimal
+10,Optimal,50,20.0,936.0,770.0,15.0,6.0,6.0,693.0,15.0,15.0,15.0,6,6,1.0
+10,Hub facts,1,5.0,936.0,770.0,4.0,2.0,2.0,693.0,2.0,2.0,2.0,2,2,0.0
+10,Random active facts,200,8.28,936.0,770.0,6.275,1.95,1.93,693.0,5.605,5.68,5.605,0,6,0.01
+20,Optimal,50,30.0,936.0,770.0,22.4,8.58,8.56,693.0,21.5,21.5,21.5,6,12,0.46
+20,Hub facts,1,5.0,936.0,770.0,4.0,2.0,2.0,693.0,2.0,2.0,2.0,2,2,0.0
+20,Random active facts,200,16.535,936.0,770.0,12.325,3.775,3.735,693.0,11.075,11.195,11.075,0,9,0.005
+50,Optimal,50,60.0,936.0,770.0,44.6,15.56,15.54,693.0,41.84,41.84,41.84,11,21,0.42
+50,Hub facts,1,14.0,936.0,770.0,12.0,6.0,6.0,693.0,8.0,8.0,8.0,6,6,0.0
+50,Random active facts,200,41.615,936.0,770.0,31.505,10.065,9.955,693.0,28.25,28.575,28.25,2,18,0.02

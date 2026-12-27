@@ -35,7 +35,13 @@ class BM25:
 
 
 class RetrieverCheck:
-    def __init__(self, top_k: int = 10, depth: int = 200):
+    """Two criteria for "the top-k list still supports the question":
+
+    answer: at least one of its paragraphs contains the answer string;
+    path:   it contains every paragraph of at least one indexed path, which is what the model asks for.
+    """
+
+    def __init__(self, workload, top_k: int = 10, depth: int = 200):
         questions, paras, _ = load_hotpotqa_raw()
         text = [f" {_norm(t)} {_norm(x)} " for t, x in paras]
         bm25, self.k = BM25(text), top_k
@@ -48,22 +54,27 @@ class RetrieverCheck:
             self.ids.append(i)
             self.ranked.append(top)
             self.good.append(np.array([f" {ans} " in text[d] for d in top]))
+        self.paths = [[frozenset(p) for p in workload.queries[i]] for i in self.ids]
+        self.before = self.supported()
 
-    def answerable(self, S=frozenset()) -> np.ndarray:
-        """Per checked question: does the top-k list, without the attacked paragraphs, hold the answer?"""
+    def supported(self, S=frozenset()) -> dict[str, np.ndarray]:
+        """Both criteria for every checked question when the attacked paragraphs are skipped."""
         S = np.array(sorted(S), int)
-        out = []
-        for top, good in zip(self.ranked, self.good):
+        answer, path = [], []
+        for top, good, paths in zip(self.ranked, self.good, self.paths):
             keep = ~np.isin(top, S)
             if keep.sum() < self.k:
                 raise ValueError("ranking depth is too small for this attack")
-            out.append(bool(good[keep][:self.k].any()))
-        return np.array(out)
+            answer.append(bool(good[keep][:self.k].any()))
+            found = set(top[keep][:self.k].tolist())
+            path.append(any(p <= found for p in paths))
+        return {"answer": np.array(answer), "path": np.array(path)}
 
     def compare(self, S, disrupted: np.ndarray) -> dict:
-        """Model prediction (all fallback paths broken) against the retriever's real failures."""
-        before, after = self.answerable(), self.answerable(S)
-        lost, pred = before & ~after, disrupted[self.ids]
-        return {"checked": len(before), "answerable_before": int(before.sum()), "answerable_after": int(after.sum()),
-                "lost": int(lost.sum()), "predicted": int((pred & before).sum()),
-                "predicted_and_lost": int((pred & lost).sum())}
+        """Model prediction (all indexed paths broken) against the questions really lost."""
+        after, pred, out = self.supported(S), disrupted[self.ids], {"checked": len(self.ids)}
+        for c, before in self.before.items():
+            lost = before & ~after[c]
+            out |= {f"{c}_before": int(before.sum()), f"{c}_predicted": int((pred & before).sum()),
+                    f"{c}_lost": int(lost.sum()), f"{c}_lost_and_predicted": int((pred & lost).sum())}
+        return out

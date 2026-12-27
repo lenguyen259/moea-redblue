@@ -228,3 +228,25 @@ def test_bm25_matches_the_formula():
             total += math.log(1 + (4 - df + 0.5) / (df + 0.5)) * tf * 2.5 / (tf + 1.5 * (0.25 + 0.75 * len(t) / avg))
         return total
     assert list(order) == sorted(range(4), key=lambda i: (-score(docs[i]), i))
+
+
+@pytest.mark.skipif(not (DATA / "hotpotqa").exists(), reason="run data/download_data.py first")
+def test_retriever_criteria():
+    from retriever import RetrieverCheck
+    w = load_workload("hotpotqa")
+    sim, check = RetrievalSimulator(w, 10), RetrieverCheck(w)
+    j = next(j for j, ok in enumerate(check.before["path"]) if ok and len(check.paths[j]) == 1)
+    S = frozenset(list(check.paths[j][0])[:1])              # break the only path of one question
+    assert not check.supported(S)["path"][j]
+    r = check.compare(S, sim.disrupted(S))
+    assert r["path_predicted"] == r["path_lost_and_predicted"] >= 1
+    assert check.compare(frozenset(), sim.disrupted(frozenset()))["answer_lost"] == 0
+
+
+def test_random_optimum_is_optimal():
+    w = small(5)
+    model = AttackModel(w, 3)
+    top = model.max_f1().count
+    for s in range(5):
+        a = model.random_optimum(top, np.random.default_rng(s))
+        assert f1_by_definition(w, a.edges) == top and len(a.edges) <= 3

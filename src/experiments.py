@@ -107,30 +107,34 @@ def sensitivity_job(job) -> dict:
         kw["min_paths"] = 1
     w, sim, model = setup("jf17k", seed, k, **kw)
     a = model.max_f1(time_limit=120)
-    g = rt.ratio_greedy(sim)
+    g, m = rt.ratio_greedy(sim), rt.MOEARedTeam(sim, seed=seed).run()
+    hv = [sim.hypervolume(r.points) for r in (m, g)]
+    if a.optimal and max(g.max_count, m.max_count) > a.count:
+        raise RuntimeError("a heuristic beats a proven optimum")
     return {"setting": label, "value": value, "seed": seed, "queries": sim.n_queries, "mean_paths": w.stats()["mean_paths"],
             "exact_count": a.count, "upper_bound": a.bound, "proven": a.optimal, "exact_f1": a.count / sim.n_queries,
-            "ratio_greedy_count": g.max_count, "exact_seconds": a.seconds}
+            "moea_count": m.max_count,
+            "ratio_greedy_count": g.max_count, "moea_hv_over_greedy": hv[0] / hv[1], "exact_seconds": a.seconds}
 
 
-def retriever_table(draws: int = 200) -> pd.DataFrame:
-    """Counts per attack; the random attack is averaged over many draws."""
+def retriever_table(optima: int = 50, draws: int = 200) -> pd.DataFrame:
+    """Mean counts per attack. The optimum is not unique, so many optimal attacks are sampled."""
     from retriever import RetrieverCheck
-    check, rows = RetrieverCheck(), []
+    w, check, rows = load_workload("hotpotqa"), None, []
+    check = RetrieverCheck(w)
     for k in (10, 20, 50):
-        _, sim, model = setup("hotpotqa", 0, k)
-        a = model.max_f1(time_limit=120)
-        rng = np.random.default_rng(k)
-        sets = {"Exact": [a.edges], "Hub facts": [bt.hub_lock(sim, k)],
-                "Random active facts": [frozenset(int(e) for e in rng.choice(sim.active, k, replace=False))
-                                        for _ in range(draws)]}
+        sim, model, rng = RetrievalSimulator(w, k), AttackModel(w, k), np.random.default_rng(k)
+        top = model.max_f1().count
+        sets = {"Optimal": [model.random_optimum(top, rng).edges for _ in range(optima)], "Hub facts": [bt.hub_lock(sim, k)],
+                "Random active facts": [frozenset(int(e) for e in rng.choice(sim.active, k, replace=False)) for _ in range(draws)]}
         for name, attacks in sets.items():
-            runs = pd.DataFrame([{"model_disrupted_all": sim.f1_count(S), **check.compare(S, sim.disrupted(S))} for S in attacks])
-            rows.append({"k_max": k, "attack": name, "draws": len(runs), **runs.mean(), "lost_sd": runs.lost.std(),
-                         "share_losing_at_least_exact": np.nan, "lost_not_predicted_any_draw": int((runs.lost - runs.predicted_and_lost).sum())})
-            if name == "Exact":
-                exact_lost = runs.lost[0]
-            rows[-1]["share_losing_at_least_exact"] = float((runs.lost >= exact_lost).mean())
+            runs = pd.DataFrame([{"model_disrupted": sim.f1_count(S), **check.compare(S, sim.disrupted(S))} for S in attacks])
+            if name == "Optimal":
+                assert (runs.model_disrupted == top).all()
+                typical = runs.answer_lost.mean()
+            rows.append({"k_max": k, "attack": name, "draws": len(runs), **runs.mean(), "answer_lost_min": runs.answer_lost.min(),
+                         "answer_lost_max": runs.answer_lost.max(),
+                         "share_at_least_mean_optimal": float((runs.answer_lost >= typical).mean())})
     return pd.DataFrame(rows)
 
 

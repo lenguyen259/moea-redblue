@@ -66,18 +66,22 @@ def main():
                    "Random"], rows, "lrrrrrrrrr")
 
     q = pd.read_csv(R / "sensitivity.csv")
-    g = q.groupby(["setting", "value"], sort=False).agg(n=("exact_count", "mean"), f=("exact_f1", "mean"), r=("ratio_greedy_count", "mean"),
+    g = q.groupby(["setting", "value"], sort=False).agg(n=("exact_count", "mean"), r=("ratio_greedy_count", "mean"),
+                                                        m=("moea_count", "mean"), h=("moea_hv_over_greedy", "mean"),
                                                         s=("exact_seconds", "mean"), p=("proven", "all")).reset_index()
     sym = {"p_max": "$p_{\\max}$", "k_max": "$K_{\\max}$", "n_queries": "$|Q|$"}
-    table("sensitivity", ["Setting", "Exact max", "\\% of $Q$", "Ratio-Greedy", "Exact (s)"],
-          [[f"{sym[x.setting]} $= {x.value:,}$".replace(",", "{,}"), f"{x.n:.1f}" + ("" if x.p else "$^\\ast$"), f"{100 * x.f:.2f}",
-            f"{x.r:.1f}", f"{x.s:.1f}"] for x in g.itertuples()], "lrrrr")
+    table("sensitivity", ["Setting", "Exact", "MOEA", "Greedy", "HV ratio", "s"],
+          [[f"{sym[x.setting]} $= {x.value:,}$".replace(",", "{,}"), f"{x.n:.1f}" + ("" if x.p else "$^\\ast$"), f"{x.m:.1f}",
+            f"{x.r:.1f}", f"{x.h:.2f}", f"{x.s:.1f}"] for x in g.itertuples()], "lrrrrr")
 
     t = pd.read_csv(R / "retriever.csv")
-    table("retriever", ["$K_{\\max}$", "Attack", "Predicted", "Lost", "Lost and predicted"],
-          [[str(x.k_max), x.attack, *[f"{v:.0f}" if x.draws == 1 else f"{v:.1f}" for v in (x.predicted, x.lost, x.predicted_and_lost)]]
-           for x in t.itertuples()], "llrrr")
-    macros["RetrChecked"], macros["RetrBefore"] = f"{t.checked.iloc[0]:.0f}", f"{t.answerable_before.iloc[0]:.0f}"
+    fmt = "{:.1f}".format
+    table("retriever", ["$K_{\\max}$", "Attack", "Pred.", "Lost", "Pred.", "Lost"],
+          [[str(x.k_max), x.attack, fmt(x.answer_predicted), fmt(x.answer_lost), fmt(x.path_predicted), fmt(x.path_lost)]
+           for x in t.itertuples()], "llrrrr",
+          " & & \\multicolumn{2}{c}{Answer} & \\multicolumn{2}{c}{Path} \\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\n")
+    for name, col in (("Checked", "checked"), ("AnswerBefore", "answer_before"), ("PathBefore", "path_before")):
+        macros["Retr" + name] = f"{t[col].iloc[0]:.0f}"
     (OUT / "macros.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(macros.items())))
 
 

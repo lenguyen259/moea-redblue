@@ -99,6 +99,10 @@ class AttackModel:
         """Smallest attack that disrupts at least `at_least` queries."""
         return self._solve(np.r_[np.zeros(self.nq), np.ones(self.nx)], at_least, locked, time_limit)
 
+    def random_optimum(self, count: int, rng: np.random.Generator) -> Attack:
+        """An attack on `count` queries that is cheapest for random edge costs: samples tied optima."""
+        return self._solve(np.r_[np.zeros(self.nq), rng.random(self.nx)], count)
+
     def pareto_front(self, locked=(), time_limit=None) -> tuple[list[Attack], bool]:
         """All non-dominated values: f1 is an integer, so one min-cost solve per level is enough.
 

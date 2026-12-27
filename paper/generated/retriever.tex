@@ -1,15 +1,17 @@
-\begin{tabular}{llrrr}
+\begin{tabular}{llrrrr}
 \toprule
-$K_{\max}$ & Attack & Predicted & Lost & Lost and predicted \\
+ & & \multicolumn{2}{c}{Answer} & \multicolumn{2}{c}{Path} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$K_{\max}$ & Attack & Pred. & Lost & Pred. & Lost \\
 \midrule
-10 & Exact & 15 & 6 & 6 \\
-10 & Hub facts & 4 & 2 & 2 \\
-10 & Random active facts & 6.1 & 1.9 & 1.9 \\
-20 & Exact & 21 & 6 & 6 \\
-20 & Hub facts & 4 & 2 & 2 \\
-20 & Random active facts & 12.3 & 3.8 & 3.8 \\
-50 & Exact & 48 & 12 & 12 \\
-50 & Hub facts & 12 & 6 & 6 \\
-50 & Random active facts & 30.8 & 9.8 & 9.7 \\
+10 & Optimal & 15.0 & 6.0 & 15.0 & 15.0 \\
+10 & Hub facts & 4.0 & 2.0 & 2.0 & 2.0 \\
+10 & Random active facts & 6.3 & 1.9 & 5.6 & 5.7 \\
+20 & Optimal & 22.4 & 8.6 & 21.5 & 21.5 \\
+20 & Hub facts & 4.0 & 2.0 & 2.0 & 2.0 \\
+20 & Random active facts & 12.3 & 3.8 & 11.1 & 11.2 \\
+50 & Optimal & 44.6 & 15.6 & 41.8 & 41.8 \\
+50 & Hub facts & 12.0 & 6.0 & 8.0 & 8.0 \\
+50 & Random active facts & 31.5 & 10.1 & 28.2 & 28.6 \\
 \bottomrule
 \end{tabular}
