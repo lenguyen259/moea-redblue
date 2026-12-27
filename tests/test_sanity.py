@@ -250,3 +250,16 @@ def test_random_optimum_is_optimal():
     for s in range(5):
         a = model.random_optimum(top, np.random.default_rng(s))
         assert f1_by_definition(w, a.edges) == top and len(a.edges) <= 3
+
+
+def test_floor_of_indispensable_facts():
+    """No lock of B facts can beat min(K, indispensable facts - B)."""
+    w = Workload(Hypergraph([(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)], 6), [[(0,)], [(1, 4)], [(2, 4), (2, 3)], [(3,), (4,)]])
+    sim, model = RetrievalSimulator(w, 2), AttackModel(w, 2)
+    assert [bt.optimal_lock(sim, model, b).upper >= min(2, 3 - b) for b in range(4)] == [True] * 4
+
+
+def test_fully_locked_paths_do_not_crash():
+    sim = RetrievalSimulator(synthetic_hub_trap(1), 5)
+    r = rt.MOEARedTeam(sim, seed=1, gens=10, aware_init=False, locked=sim.active).run()
+    assert r.max_count == 0 and all(S for S, _, _ in r.sets)

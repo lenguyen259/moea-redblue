@@ -1,7 +1,7 @@
 """External check of the structural model on HotpotQA with a real lexical retriever (BM25).
 
-A question counts as answerable if one of its top-k paragraphs contains the answer string. Attacked
-paragraphs are lost and the retriever falls back to the next ones in its ranking.
+Attacked paragraphs are skipped and the next ones in the ranking move up. RetrieverCheck then asks,
+under two criteria, whether the top-k list still supports the question.
 """
 from __future__ import annotations
 

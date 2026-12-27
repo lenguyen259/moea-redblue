@@ -152,6 +152,8 @@ class MOEARedTeam:
         old = S
         if len(S) >= self.K or (len(S) > 1 and self.rng.random() < 0.5):
             S = S - {int(self.rng.choice(sorted(S)))}
+        if not len(self.active):                            # nothing worth attacking is unlocked
+            return old
         gain, _ = self.sim.marginal(S)
         u = self.rng.random() if self.rng.random() < 0.5 else 0.0
         score = gain[self.active] / self.sim.cost[self.active] ** u

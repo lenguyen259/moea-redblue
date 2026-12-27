@@ -75,7 +75,9 @@ def main():
             f"{x.r:.1f}", f"{x.h:.2f}", f"{x.s:.1f}"] for x in g.itertuples()], "lrrrrr")
 
     t = pd.read_csv(R / "retriever.csv")
-    fmt = "{:.1f}".format
+    def fmt(v):
+        return f"{v + 1e-9:.1f}"                           # 1.95 is stored as 1.9499...
+
     table("retriever", ["$K_{\\max}$", "Attack", "Pred.", "Lost", "Pred.", "Lost"],
           [[str(x.k_max), x.attack, fmt(x.answer_predicted), fmt(x.answer_lost), fmt(x.path_predicted), fmt(x.path_lost)]
            for x in t.itertuples()], "llrrrr",

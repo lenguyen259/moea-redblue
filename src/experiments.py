@@ -118,23 +118,44 @@ def sensitivity_job(job) -> dict:
 
 
 def retriever_table(optima: int = 50, draws: int = 200) -> pd.DataFrame:
-    """Mean counts per attack. The optimum is not unique, so many optimal attacks are sampled."""
+    """Mean counts per attack. Tied optimal attacks and ties in the hub ranking are sampled."""
     from retriever import RetrieverCheck
     w, check, rows = load_workload("hotpotqa"), None, []
     check = RetrieverCheck(w)
     for k in (10, 20, 50):
         sim, model, rng = RetrievalSimulator(w, k), AttackModel(w, k), np.random.default_rng(k)
         top = model.max_f1().count
-        sets = {"Optimal": [model.random_optimum(top, rng).edges for _ in range(optima)], "Hub facts": [bt.hub_lock(sim, k)],
+        sets = {"Optimal": [model.random_optimum(top, rng).edges for _ in range(optima)], 
+                "Hub facts": [frozenset(int(e) for e in np.lexsort((rng.random(sim.m), -w.graph.mean_degree))[:k]) for _ in range(draws)],
                 "Random active facts": [frozenset(int(e) for e in rng.choice(sim.active, k, replace=False)) for _ in range(draws)]}
         for name, attacks in sets.items():
             runs = pd.DataFrame([{"model_disrupted": sim.f1_count(S), **check.compare(S, sim.disrupted(S))} for S in attacks])
             if name == "Optimal":
                 assert (runs.model_disrupted == top).all()
                 typical = runs.answer_lost.mean()
-            rows.append({"k_max": k, "attack": name, "draws": len(runs), **runs.mean(), "answer_lost_min": runs.answer_lost.min(),
+                # unique if locking any one of its facts makes the optimum worse
+                unique = all(model.max_f1({e}).count < top for e in attacks[0])
+            rows.append({"k_max": k, "attack": name, "draws": len(runs), "distinct": len(set(attacks)), **runs.mean(), "answer_lost_min": runs.answer_lost.min(),
                          "answer_lost_max": runs.answer_lost.max(),
+                         "unique_optimum": unique if name == "Optimal" else "",
                          "share_at_least_mean_optimal": float((runs.answer_lost >= typical).mean())})
+    return pd.DataFrame(rows)
+
+
+def floor_table() -> pd.DataFrame:
+    """Facts that some query cannot do without. An attacker with K facts disrupts at least
+    min(K, facts - B) queries under any lock of B facts, one per unlocked fact of this kind."""
+    rows = []
+    for d, seeds in (("jf17k", range(1, 6)), ("hotpotqa", (1,))):
+        for s in seeds:
+            w = load_workload(d, s)
+            common = [set.intersection(*(set(p) for p in q)) for q in w.queries]
+            hinge = {}                                      # one query per fact, one fact per query
+            for i, c in enumerate(common):
+                if free := sorted(c - set(hinge)):
+                    hinge[free[0]] = i
+            rows.append({"dataset": d, "seed": s, "queries_with_single_point_of_failure": sum(map(bool, common)),
+                         "indispensable_facts_of_distinct_queries": len(hinge)})
     return pd.DataFrame(rows)
 
 
@@ -216,6 +237,8 @@ def main():
     if want("red") or want("blue") or args.part == "all":
         pd.DataFrame([load_workload(d, 1).stats() for d in DATASETS]).to_csv(
             OUT / "datasets.csv", index=False, float_format="%.10g")
+    if args.part in ("sensitivity", "all") and args.dataset == "all":
+        floor_table().to_csv(OUT / "floor.csv", index=False)
     if want("retriever") and "hotpotqa" in names:
         retriever_table().to_csv(OUT / "retriever.csv", index=False)
     if args.part in ("figures", "all"):
