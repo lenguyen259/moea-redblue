@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from figures import defence_means
+
 ROOT = Path(__file__).resolve().parent.parent
 R, OUT = ROOT / "results", ROOT / "paper" / "generated"
 NAMES = {"synthetic": "Synthetic", "jf17k": "JF17K", "hotpotqa": "HotpotQA"}
@@ -51,7 +53,7 @@ def main():
           "".join(f" & \\multicolumn{{3}}{{c}}{{{n}}}" for n in NAMES.values())
           + " \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}\n")
 
-    b = pd.read_csv(R / "blue_summary.csv")
+    b = defence_means(R)
     rows = []
     for k in NAMES:
         for B in sorted(b.budget.unique()):

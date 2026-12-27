@@ -95,6 +95,19 @@ def blue_job(job) -> list[dict]:
     return rows
 
 
+def random_lock_job(job) -> list[dict]:
+    """Locks that depend on chance, drawn several times; blue_job has one draw of each."""
+    dataset, seed, draw = job
+    _, sim, model = setup(dataset, seed)
+    front, rows, s = rt.MOEARedTeam(sim, seed=1000 * seed + draw).run().sets, [], 1000 * seed + draw
+    for b in (5, 10, 20):
+        for name, D in (("MOEA-Blue", bt.criticality_lock(sim, front, b)), ("Random-Lock", bt.random_lock(sim, b, s)),
+                        ("Random-Active-Lock", bt.random_active_lock(sim, b, s))):
+            rows.append({"dataset": dataset, "seed": seed, "budget": b, "strategy": name, "draw": draw,
+                         "residual_exact": model.max_f1(D).count})
+    return rows
+
+
 def sensitivity_job(job) -> dict:
     """Exact attack on JF17K when one setting changes."""
     label, value, seed = job
@@ -146,7 +159,7 @@ def floor_table() -> pd.DataFrame:
     """Facts that some query cannot do without. An attacker with K facts disrupts at least
     min(K, facts - B) queries under any lock of B facts, one per unlocked fact of this kind."""
     rows = []
-    for d, seeds in (("jf17k", range(1, 6)), ("hotpotqa", (1,))):
+    for d, seeds in (("jf17k", range(1, 31)), ("hotpotqa", (1,))):
         for s in seeds:
             w = load_workload(d, s)
             common = [set.intersection(*(set(p) for p in q)) for q in w.queries]
@@ -191,7 +204,7 @@ def save(df: pd.DataFrame, name: str, keys: list[str]):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", choices=[*DATASETS, "all"], default="all")
-    ap.add_argument("--part", choices=["red", "blue", "blue-long", "sensitivity", "retriever", "figures", "all"], default="all",
+    ap.add_argument("--part", choices=["red", "blue", "blue-random", "blue-long", "sensitivity", "retriever", "figures", "all"], default="all",
                     help="blue-long repeats the Synthetic B=10 cases with a fixed 1800 s each and is not part of all")
     ap.add_argument("--seeds", type=int, default=30, help="Red-Team runs per dataset")
     ap.add_argument("--blue-seeds", type=int, default=5, help="Blue-Team workloads per dataset")
@@ -225,6 +238,10 @@ def main():
                 reduction_pct=("reduction_pct", "mean"), reduction_sd=("reduction_pct", "std"),
                 residual_v1_reattack=("residual_v1_reattack", "mean"), optimal_lower_bound=("optimal_lower_bound", "mean"),
                 optimal_upper_bound=("optimal_upper_bound", "mean")).reset_index(), "blue_summary.csv", ["dataset", "budget"])
+        if want("blue-random"):
+            jobs = [(d, s, i) for d in names for s in range(1, (1 if d == "hotpotqa" else args.blue_seeds) + 1) for i in range(10)]
+            save(pd.DataFrame([x for r in pool.imap(random_lock_job, jobs) for x in r]), "blue_random.csv",
+                 ["dataset", "budget", "strategy", "seed", "draw"])
         if args.part == "blue-long":
             jobs = [("synthetic", s, 10, 1800.0) for s in range(1, args.blue_seeds + 1)]
             rows = [x for r in pool.imap(blue_job, jobs) for x in r if x["strategy"] == "Optimal-Lock"]

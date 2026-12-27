@@ -41,19 +41,19 @@ Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k 
 
 The exact front takes 5 to 10 s on average, MOEA-RedBlue about 1 s. On Synthetic, ratio-greedy is at least as good as the evolutionary method. At `K_max = 50` on JF17K the lead of MOEA-RedBlue over ratio-greedy is gone. Aware initialisation, duplicate demotion and crossover brought no benefit in the ablation.
 
-**Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). An interval is a proven lower bound and the best lock found within 300 s.
+**Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). The criticality rule is averaged over ten evolutionary runs per workload. An interval is a proven lower bound and the best lock found within 300 s.
 
 | Data | B | No lock | Optimal lock | Criticality (MOEA) | Coverage |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | JF17K | 5 | 15.6 | **10.6** | 12.4 | 13.6 |
-| | 10 | 15.6 | **10.0** | 11.6 | 12.4 |
+| | 10 | 15.6 | **10.0** | 11.4 | 12.4 |
 | | 20 | 15.6 | **10.0** | 10.0 | 10.2 |
-| HotpotQA | 5 | 20 | **15** | 15 | 17 |
-| | 10 | 20 | **10** | 14 | 12 |
-| | 20 | 20 | **10** | 12 | 10 |
-| Synthetic | 5 | 178.4 | **95.0** | 112.6 | 112.6 |
-| | 10 | 178.4 | **64.6 to 69.2** | 88.2 | 83.8 |
-| | 20 | 178.4 | **28.6 to 54.6** | 63.4 | 62.2 |
+| HotpotQA | 5 | 20 | **15** | 15.2 | 17 |
+| | 10 | 20 | **10** | 14.6 | 12 |
+| | 20 | 20 | **10** | 12.9 | 10 |
+| Synthetic | 5 | 178.4 | **95.0** | 113.2 | 112.6 |
+| | 10 | 178.4 | **64.6 to 69.2** | 89.5 | 83.8 |
+| | 20 | 178.4 | **28.6 to 54.6** | 63.5 | 62.2 |
 
 All 18 defense problems on JF17K and HotpotQA are certified optimal. On Synthetic, 6 of 15 are certified within 300 s. With 30 minutes per case (`--part blue-long`, `results/blue_long.csv`) all five with B=10 are, at the same 69.2 queries. The five with B=20 remain open, with the gap shown. Locking hub facts does not help on any dataset.
 

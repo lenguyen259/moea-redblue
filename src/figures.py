@@ -59,8 +59,16 @@ def quality(out: Path):
     plt.close(fig)
 
 
+def defence_means(out: Path) -> pd.DataFrame:
+    """blue_summary.csv, with the locks that depend on chance averaged over all their draws."""
+    df = pd.read_csv(out / "blue_summary.csv").set_index(["dataset", "budget", "strategy"])
+    drawn = pd.read_csv(out / "blue_random.csv").groupby(["dataset", "budget", "strategy"]).residual_exact.mean()
+    df.loc[drawn.index, "residual_exact"] = drawn
+    return df.reset_index()
+
+
 def defence(out: Path):
-    df = pd.read_csv(out / "blue_summary.csv")
+    df = defence_means(out)
     fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.3), layout="constrained")
     for ax, d in zip(axes, TITLE):
         x = df[df.dataset == d]
