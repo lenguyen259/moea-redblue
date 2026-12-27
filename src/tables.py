@@ -9,9 +9,9 @@ R, OUT = ROOT / "results", ROOT / "paper" / "generated"
 NAMES = {"synthetic": "Synthetic", "jf17k": "JF17K", "hotpotqa": "HotpotQA"}
 
 
-def table(name: str, header: list[str], rows: list[list[str]], align: str):
+def table(name: str, header: list[str], rows: list[list[str]], align: str, top: str = ""):
     body = " \\\\\n".join(" & ".join(r) if isinstance(r, list) else r for r in rows)
-    (OUT / f"{name}.tex").write_text(f"\\begin{{tabular}}{{{align}}}\n\\toprule\n{' & '.join(header)} \\\\\n\\midrule\n"
+    (OUT / f"{name}.tex").write_text(f"\\begin{{tabular}}{{{align}}}\n\\toprule\n{top}{' & '.join(header)} \\\\\n\\midrule\n"
                                      f"{body} \\\\\n\\bottomrule\n\\end{{tabular}}\n")
 
 
@@ -45,8 +45,11 @@ def main():
             key = NAMES[k].replace("17K", "") + "".join(w.capitalize() for w in m.replace("-", " ").replace("v1", "Vone").split())
             key = key.replace("Moea", "MOEA").replace("Nsga Ii", "NSGA").replace("NsgaIi", "NSGA")
             macros[key + "Max"], macros[key + "HV"] = f"{x.max_f1_mean:.1f}", f"{100 * x.hv_ratio_mean:.1f}"
+            macros[key + "Sec"] = f"{x.seconds_mean:.1f}"
         rows.append(row)
-    table("red", ["Method", *["Max", "HV\\%", "s"] * 3], rows, "l" + "rrr" * 3)
+    table("red", ["Method", *["Max", "HV\\%", "s"] * 3], rows, "l" + "rrr" * 3,
+          "".join(f" & \\multicolumn{{3}}{{c}}{{{n}}}" for n in NAMES.values())
+          + " \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}\n")
 
     b = pd.read_csv(R / "blue_summary.csv")
     rows = []

@@ -7,7 +7,7 @@ A multi-hop retriever over an n-ary knowledge graph can fall back on other reaso
 - **Red team.** Which at most `K_max` facts should an attacker corrupt, trading disrupted queries against detectability?
 - **Blue team.** Which `B` facts should a defender lock so that the *best* remaining attack is as weak as possible?
 
-Both are answered exactly where the solver finishes. Where it does not, the defense comes with a proven lower bound and the gap is reported. Everything runs on a CPU. The paper is [`paper/MOEA_RedBlue_v2.pdf`](paper/MOEA_RedBlue_v2.pdf).
+Both are answered exactly where the solver finishes. Where it does not, the defense comes with a proven lower bound and the gap is reported. Everything runs on a CPU. The paper is [`paper/MOEA_RedBlue_v2.pdf`](paper/MOEA_RedBlue_v2.pdf), built from `paper/main.tex`.
 
 ## Install and run
 
@@ -20,7 +20,7 @@ pytest tests                           # about 15 s
 
 python3 src/experiments.py             # everything below, about an hour on 4 cores
 python3 src/tables.py                  # LaTeX tables from results/*.csv
-cd paper && pdflatex main && pdflatex main
+cd paper && pdflatex main && pdflatex main && cd ..
 
 lean lean/MoeaRedBlueProofs.lean       # Lean 4.37.1, no libraries
 ```
@@ -29,7 +29,32 @@ Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k 
 
 ## Results
 
-_The defense runs are still in progress; this section is filled in when they finish._
+**Attack**, means over 30 runs, `K_max = 10`. HV is the hypervolume as a share of the proven optimum; "max" is the largest number of disrupted queries.
+
+| Method | Synthetic HV / max | JF17K HV / max | HotpotQA HV / max |
+| :--- | :---: | :---: | :---: |
+| Exact (proven in 90 of 90 runs) | 100% / 179.3 | 100% / 15.7 | 100% / 20.0 |
+| **MOEA-RedBlue** | 96.6% / 172.1 | **96.7% / 14.9** | **90.7% / 17.1** |
+| First version's operators | 81.1% / 140.7 | 77.7% / 11.5 | 69.2% / 12.5 |
+| Ratio-Greedy | **98.9% / 177.7** | 84.9% / 12.5 | 81.7% / 15.0 |
+
+The exact front takes 5 to 10 s on average, MOEA-RedBlue about 1 s. On Synthetic, ratio-greedy is at least as good as the evolutionary method. Aware initialisation, duplicate demotion and crossover brought no benefit in the ablation.
+
+**Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). An interval is a proven lower bound and the best lock found within 300 s.
+
+| Data | B | No lock | Optimal lock | Criticality (MOEA) | Coverage |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| JF17K | 5 | 15.6 | **10.6** | 12.4 | 13.6 |
+| | 10 | 15.6 | **10.0** | 11.6 | 12.4 |
+| | 20 | 15.6 | **10.0** | 10.0 | 10.2 |
+| HotpotQA | 5 | 20 | **15** | 15 | 17 |
+| | 10 | 20 | **10** | 14 | 12 |
+| | 20 | 20 | **10** | 12 | 10 |
+| Synthetic | 5 | 178.4 | **95.0** | 112.6 | 112.6 |
+| | 10 | 178.4 | **64.6 to 69.2** | 88.2 | 83.8 |
+| | 20 | 178.4 | **28.6 to 54.6** | 63.4 | 62.2 |
+
+All 18 defense problems on JF17K and HotpotQA are certified optimal. On Synthetic, 6 of 15 are; the rest have the gaps shown. Locking hub facts does not help on any dataset.
 
 ## What is and is not guaranteed
 

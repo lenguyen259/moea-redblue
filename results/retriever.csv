@@ -1,0 +1,10 @@
+k_max,attack,model_disrupted_all,checked,answerable_before,answerable_after,lost,predicted,predicted_and_lost
+10,Exact,20,936,770,764,6,15,6
+10,Random active facts,9,936,770,769,1,5,1
+10,Hub facts,5,936,770,768,2,4,2
+20,Exact,30,936,770,764,6,21,6
+20,Random active facts,14,936,770,765,5,11,5
+20,Hub facts,5,936,770,768,2,4,2
+50,Exact,60,936,770,758,12,48,12
+50,Random active facts,39,936,770,758,12,29,12
+50,Hub facts,14,936,770,765,6,12,6

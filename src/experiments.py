@@ -159,7 +159,8 @@ def save(df: pd.DataFrame, name: str, keys: list[str]):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", choices=[*DATASETS, "all"], default="all")
-    ap.add_argument("--part", choices=["red", "blue", "sensitivity", "retriever", "figures", "all"], default="all")
+    ap.add_argument("--part", choices=["red", "blue", "blue-long", "sensitivity", "retriever", "figures", "all"], default="all",
+                    help="blue-long repeats the open Synthetic B=10 cases with 1800 s each and is not part of all")
     ap.add_argument("--seeds", type=int, default=30, help="Red-Team runs per dataset")
     ap.add_argument("--blue-seeds", type=int, default=5, help="Blue-Team workloads per dataset")
     ap.add_argument("--time-limit", type=float, default=300, help="seconds per optimal-lock search")
@@ -189,6 +190,10 @@ def main():
                 reduction_pct=("reduction_pct", "mean"), reduction_sd=("reduction_pct", "std"),
                 residual_v1_reattack=("residual_v1_reattack", "mean"), optimal_lower_bound=("optimal_lower_bound", "mean"),
                 optimal_upper_bound=("optimal_upper_bound", "mean")).reset_index(), "blue_summary.csv", ["dataset", "budget"])
+        if args.part == "blue-long":
+            jobs = [("synthetic", s, 10, 1800.0) for s in range(1, args.blue_seeds + 1)]
+            rows = [x for r in pool.imap(blue_job, jobs) for x in r if x["strategy"] == "Optimal-Lock"]
+            pd.DataFrame(rows).to_csv(OUT / "blue_long.csv", index=False, float_format="%.10g")
         if want("sensitivity") and "jf17k" in names:
             jobs = [(n, v, s) for n, vs in (("p_max", (1, 2, 3, 5, 10)), ("k_max", (5, 10, 20, 50)),
                                             ("n_queries", (1000, 5000))) for v in vs for s in (1, 2, 3)]
