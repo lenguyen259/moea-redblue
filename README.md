@@ -1,51 +1,65 @@
 # MOEA-RedBlue
 
-**CPU-Native Multi-Objective Evolutionary Hypergraph Red-Teaming and Formally Verified Defense for Knowledge Graph Retrieval**
+**Exact and evolutionary red-teaming with certified hardening for multi-path knowledge hypergraph retrieval**
 
-`MOEA-RedBlue` is a 100% CPU-native, zero-GPU, zero-API-cost framework for retrieval-level structural Red-Teaming and adaptive Blue-Team defense on n-ary knowledge graph (KG) hypergraphs with multi-path fallback.
+A multi-hop retriever over an n-ary knowledge graph can fall back on other reasoning paths, so a query fails only when every one of its paths has lost a fact. This repository answers two questions about that model:
 
-## Highlights
-- **100% CPU-Native Sparse Engine:** Built strictly on `numpy`, `scipy.sparse` (CSR/CSC), `multiprocessing`, `pandas`, `matplotlib`, and `pytest`. Evaluates 100 individuals per generation in `< 0.04s` on JF17K (98,008 hyperedges, 2,721 fallback paths).
-- **Phase 1 (MOEA-RedTeam):** Evolves sparse hyperedge attack sets maximizing multi-path Blast Radius ($f_1$) and minimizing Stealth Cost ($f_2$) using 50/50 hypergraph-aware initialization, lock-preserving set crossover, 3-mode structural mutation (`Add` / `Remove` / `Swap`), and duplicate-demoting crowding distance.
-- **Phase 2 (MOEA-Blue Defense):** Aggregates criticality weights across the Red-Team Pareto front $\mathcal{P}^*$ to select top-$B$ hardened hyperedges, reducing adaptive re-attack blast radius by up to **+27.24%** on JF17K and **+16.46%** on Synthetic at $B=20$.
-- **Lean 4.37.1 Formal Verification:** `lean/MoeaRedBlueProofs.lean` contains **19 kernel-verified theorems** (0 errors, 0 warnings, 0 `sorry`, strictly standard axioms) proving vectorized evaluation equivalence, non-submodularity under multi-path fallback, stealth cost algebra, Pareto dominance strict partial order, lock-preserving crossover, Blue-Team antitonicity, and 2D hypervolume monotonicity.
+- **Red team.** Which at most `K_max` facts should an attacker corrupt, trading disrupted queries against detectability?
+- **Blue team.** Which `B` facts should a defender lock so that the *best* remaining attack is as weak as possible?
 
-## Repository Structure
-- `src/`: Core hypergraph data loader, sparse retrieval simulator, `MOEA-RedTeam` + baselines, `MOEA-Blue` defense, and CLI experiment runner.
-- `data/download_data.py`: Reproducible downloader for real-world JF17K and HotpotQA datasets.
-- `tests/test_sanity.py`: Unit and sanity test suite (7/7 passing).
-- `lean/MoeaRedBlueProofs.lean`: Standalone Lean 4.37.1 formal proofs of all 19 theorems.
-- `results/`: Reproducible benchmark CSVs and plots for Synthetic Hub-Trap, JF17K, and HotpotQA.
-- `paper/`: Full IEEE CEC format paper (`MOEA_RedBlue_IEEE_CEC.pdf` and LaTeX source with complete Appendix proofs).
+Both are answered exactly where the solver finishes. Where it does not, the defense comes with a proven lower bound and the gap is reported. Everything runs on a CPU. The paper is [`paper/MOEA_RedBlue_v2.pdf`](paper/MOEA_RedBlue_v2.pdf).
 
-## Quick Start
+## Install and run
+
+Python 3.13 was used; Lean and LaTeX are only needed for the proofs and the PDF.
+
 ```bash
-# 1. Run sanity tests
-pytest tests/test_sanity.py
+pip install -r requirements.txt
+python3 data/download_data.py          # JF17K and a 1,000-question HotpotQA sample, checksummed
+pytest tests                           # about 15 s
 
-# 2. Download real datasets (JF17K and HotpotQA)
-python3 data/download_data.py
+python3 src/experiments.py             # everything below, about an hour on 4 cores
+python3 src/tables.py                  # LaTeX tables from results/*.csv
+cd paper && pdflatex main && pdflatex main
 
-# 3. Reproduce full 5-seed benchmark on JF17K
-python3 src/experiments.py --dataset jf17k --seeds 5
-
-# 4. Verify Lean 4 proofs
-lean lean/MoeaRedBlueProofs.lean
+lean lean/MoeaRedBlueProofs.lean       # Lean 4.37.1, no libraries
 ```
 
-## Summary Results (5 Seeds, $N=100$, $G=50$, $K_{\max}=10$)
+Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k --part red --seeds 5`. This overwrites the matching files in `results/`.
 
-| Dataset | Method | Hypervolume ($\uparrow$) | Max $f_1$ ($\uparrow$) | Mean Time/Gen |
-| :--- | :--- | :---: | :---: | :---: |
-| **Synthetic** | **MOEA-RedBlue** | **0.2264 ± 0.0007** | **0.2795 ± 0.0011** | 0.0179s |
-| **Synthetic** | Ratio-Greedy | 0.2152 ± 0.0000 | 0.2700 ± 0.0000 | 0.0167s |
-| **Synthetic** | Standard-NSGA-II | 0.1735 ± 0.0221 | 0.2115 ± 0.0292 | 0.0092s |
-| **JF17K** | **MOEA-RedBlue** | **0.0120 ± 0.0003** | **0.0146 ± 0.0005** | 0.0399s |
-| **JF17K** | Ratio-Greedy | 0.0103 ± 0.0000 | 0.0120 ± 0.0000 | 0.2619s |
-| **JF17K** | Standard-NSGA-II | 0.0067 ± 0.0018 | 0.0086 ± 0.0027 | 0.0096s |
-| **HotpotQA** | **MOEA-RedBlue** | **0.0076 ± 0.0000** | **0.0100 ± 0.0000** | 0.0301s |
-| **HotpotQA** | Ratio-Greedy | 0.0076 ± 0.0000 | 0.0100 ± 0.0000 | 0.2579s |
-| **HotpotQA** | Standard-NSGA-II | 0.0038 ± 0.0011 | 0.0047 ± 0.0016 | 0.0101s |
+## Results
 
-## License
-Apache-2.0
+_The defense runs are still in progress; this section is filled in when they finish._
+
+## What is and is not guaranteed
+
+- **Proven by the solver.** "Exact" means that HiGHS proved optimality with a zero relative gap. Every returned attack is evaluated again outside the solver. The guarantee is subject to the solver's numerical tolerances.
+- **Proven in Lean.** 36 theorems, plus helper lemmas, about the *model*: the first version's 19, unchanged, and 17 new ones, including the criterion that makes a lock optimal. Lean does not verify the Python code, which is tested against brute force on small instances.
+- **Not guaranteed.** The problems are NP-hard, so another graph may take too long; the program then returns bounds. The retriever's paths are fixed in advance, and the attacker is assumed to know them.
+- **A pessimistic model.** A BM25 retriever on the same questions loses far fewer answers than the model predicts (see the paper).
+
+## Changes from the first version
+
+The repository used to contain a PDF, plots and two tables, but no code. The code here was written from the paper's description. Its numbers are **not** a reproduction of the first version's, because the original workloads were not available. The old files are in [`results/v1_unreproduced`](results/v1_unreproduced) and `paper/MOEA_RedBlue_IEEE_CEC.pdf`. Claims that were corrected:
+
+- `f1` with two or more fallback paths is *sometimes* not submodular, not always. The condition is now stated and proved.
+- The old defense was measured with a heuristic attacker, which can only understate the damage that remains.
+- "Formally verified defense" was too strong. The proofs cover the model.
+
+## Layout
+
+| Path | Content |
+| :--- | :--- |
+| `src/hypergraph.py` | Hypergraph, workloads and data loaders |
+| `src/simulator.py` | Objectives, hypervolume, coverage |
+| `src/exact.py` | Integer program for attacks and the full Pareto front |
+| `src/red_team.py` | MOEA-RedBlue, the first version's operators, baselines |
+| `src/blue_team.py` | Optimal lock with bounds, heuristic locks |
+| `src/retriever.py` | BM25 check on HotpotQA |
+| `src/experiments.py`, `src/figures.py`, `src/tables.py` | Runs, plots, LaTeX tables |
+| `lean/MoeaRedBlueProofs.lean` | Proofs |
+| `tests/` | Tests, many against brute force |
+
+## Data and license
+
+The code is under Apache-2.0. The datasets are downloaded from the [HypE](https://github.com/ServiceNow/HypE) and [HippoRAG](https://github.com/OSU-NLP-Group/HippoRAG) repositories at fixed commits, and are not redistributed here.

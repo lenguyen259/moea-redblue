@@ -1,0 +1,155 @@
+"""Checks against brute force on small random instances, plus invariants of every component."""
+import itertools
+import math
+
+import numpy as np
+import pytest
+
+import blue_team as bt
+import red_team as rt
+from exact import AttackModel
+from hypergraph import DATA, Hypergraph, Workload, load_workload, synthetic_hub_trap
+from simulator import RetrievalSimulator, dominates, pareto_front
+
+
+def small(seed, n_edges=9, n_queries=12):
+    rng = np.random.default_rng(seed)
+    edges = [tuple(sorted(rng.choice(12, int(rng.integers(1, 5)), replace=False).tolist())) for _ in range(n_edges)]
+    queries = [[tuple(sorted(rng.choice(n_edges, int(rng.integers(1, 4)), replace=False).tolist()))
+                for _ in range(rng.integers(1, 4))] for _ in range(n_queries)]
+    return Workload(Hypergraph(edges, 12), queries)
+
+
+def f1_by_definition(w, S):
+    return sum(all(set(p) & set(S) for p in q) for q in w.queries)
+
+
+def all_attacks(m, k, locked=()):
+    free = [e for e in range(m) if e not in locked]
+    return [frozenset(c) for r in range(1, k + 1) for c in itertools.combinations(free, r)]
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_vectorised_objectives_match_definition(seed):
+    w = small(seed)
+    sim = RetrievalSimulator(w, 3)
+    sets = all_attacks(9, 3)
+    got = sim.evaluate(sets)
+    for S, (a, b) in zip(sets, got):
+        assert a == f1_by_definition(w, S) == sim.f1_count(S)
+        assert b == pytest.approx(sum(w.graph.cost[e] for e in S))
+
+
+def test_cost_matches_formula():
+    g = Hypergraph([(0, 1), (1, 2, 3), (1,)], 4, alpha=2.0)
+    # degrees: entity 0 -> 1, 1 -> 3, 2 -> 1, 3 -> 1
+    assert g.cost == pytest.approx([1 + 2 * math.log(1 + 2), 1 + 2 * math.log(1 + 5 / 3), 1 + 2 * math.log(4)])
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_marginal_gain_is_exact(seed):
+    w = small(seed)
+    sim, S = RetrievalSimulator(w, 3), frozenset({seed % 9})
+    gain, _ = sim.marginal(S)
+    for e in set(range(9)) - S:
+        assert gain[e] == f1_by_definition(w, S | {e}) - f1_by_definition(w, S)
+
+
+@pytest.mark.parametrize("seed", range(12))
+@pytest.mark.parametrize("locked", [(), (0, 4)])
+def test_exact_attack_and_front_match_brute_force(seed, locked):
+    w = small(seed)
+    sim, model = RetrievalSimulator(w, 3), AttackModel(w, 3)
+    F = [(f1_by_definition(w, S), sim.f2(S)) for S in all_attacks(9, 3, locked)]
+    a = model.max_f1(locked)
+    assert a.optimal and a.count == a.bound == max(x for x, _ in F)
+    assert not a.edges & set(locked)
+    front, proven = model.pareto_front(locked)
+    want = [p for p in pareto_front(F) if p[0] > 0]
+    assert proven and [x.count for x in front] == [p[0] for p in want]
+    assert [sim.f2(x.edges) for x in front] == pytest.approx([p[1] for p in want])
+
+
+@pytest.mark.parametrize("seed", range(8))
+@pytest.mark.parametrize("budget", [1, 2, 3])
+def test_optimal_lock_matches_brute_force(seed, budget):
+    w = small(seed)
+    sim, model = RetrievalSimulator(w, 3), AttackModel(w, 3)
+    want = min(max(f1_by_definition(w, S) for S in all_attacks(9, 3, D))
+               for D in itertools.combinations(range(9), budget))
+    got = bt.optimal_lock(sim, model, budget, time_limit=60)
+    assert got.certified and got.upper == want and len(got.lock) == budget
+    assert model.max_f1(got.lock).count == want
+
+
+def test_lock_search_reports_valid_bounds_when_out_of_time():
+    w = synthetic_hub_trap(1)
+    sim, model = RetrievalSimulator(w), AttackModel(w)
+    r = bt.optimal_lock(sim, model, 10, time_limit=1.0)
+    assert 0 <= r.lower <= r.upper == model.max_f1(r.lock).count
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_hypervolume_matches_grid_integral(seed):
+    w = small(seed)
+    sim, rng = RetrievalSimulator(w, 3), np.random.default_rng(seed)
+    pts = [(int(rng.integers(0, 13)), float(rng.random() * sim.ref_f2 * 1.2)) for _ in range(15)]
+    # for every f1 level, the cheapest point reaching it bounds a unit-height strip
+    area = sum(max([sim.ref_f2 - c for a, c in pts if a >= lvl and c < sim.ref_f2], default=0) for lvl in range(1, 13))
+    assert sim.hypervolume(pts) == pytest.approx(area / (12 * sim.ref_f2))
+
+
+def test_dominance_ranks_and_duplicates():
+    F = np.array([[3, 1.0], [3, 1.0], [2, 2.0], [4, 3.0], [1, 5.0]])
+    rank = rt.fast_ranks(F)
+    assert rank.tolist() == [0, 0, 1, 0, 2]
+    assert all(any(dominates(F[j], F[i]) for j in range(5)) == (rank[i] > 0) for i in range(5))
+    crowd = rt.crowding(F, rank, True)
+    assert sorted(crowd[:2]) == [-1.0, np.inf]
+
+
+@pytest.mark.parametrize("method", [rt.standard_nsga2, rt.paper_operators, lambda s, seed, locked: rt.MOEARedTeam(
+    s, seed=seed, locked=locked).run(), rt.random_attack])
+def test_search_respects_lock_and_budget_and_is_deterministic(method):
+    w = synthetic_hub_trap(3)
+    sim, model = RetrievalSimulator(w), AttackModel(w)
+    locked = bt.coverage_lock(sim, 10)
+    r = method(sim, seed=5, locked=locked)
+    assert r.points == method(sim, seed=5, locked=locked).points
+    for S, a, b in r.sets:
+        assert 1 <= len(S) <= 10 and not S & locked
+        assert a == f1_by_definition(w, S) and b == sim.f2(S)
+    assert r.max_count <= model.max_f1(locked).count
+
+
+@pytest.mark.parametrize("method", [rt.ratio_greedy, rt.completion_greedy, rt.hub_greedy])
+def test_greedy_respects_lock_and_budget(method):
+    sim = RetrievalSimulator(synthetic_hub_trap(3))
+    locked = bt.coverage_lock(sim, 10)
+    for S, a, _ in method(sim, locked=locked).sets:
+        assert 1 <= len(S) <= 10 and not S & locked and a == sim.f1_count(S)
+
+
+def test_more_locks_never_help_the_attacker():
+    w = synthetic_hub_trap(2)
+    sim, model = RetrievalSimulator(w), AttackModel(w)
+    values = [model.max_f1(bt.coverage_lock(sim, b)).count for b in (0, 5, 10, 20)]
+    assert values == sorted(values, reverse=True)
+
+
+@pytest.mark.skipif(not (DATA / "jf17k" / "test.txt").exists(), reason="run data/download_data.py first")
+def test_jf17k_workload():
+    w = load_workload("jf17k", 1, n_queries=50)
+    g = w.graph
+    assert (g.n_entities, g.m) == (29177, 98189)
+    for q in w.queries:
+        assert 2 <= len(q) <= 3 and len(set(q)) == len(q)
+        for a, b in q:
+            assert set(g.edges[a]) & set(g.edges[b])
+    assert w.queries == load_workload("jf17k", 1, n_queries=50).queries
+
+
+@pytest.mark.skipif(not (DATA / "hotpotqa" / "hotpotqa.json").exists(), reason="run data/download_data.py first")
+def test_hotpotqa_workload():
+    w = load_workload("hotpotqa")
+    assert len(w.queries) == 1000 and w.stats()["single_path_share"] == pytest.approx(0.859)

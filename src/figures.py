@@ -1,0 +1,88 @@
+"""Figures of the paper, drawn only from the CSV files in results/."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+TITLE = {"synthetic": "Synthetic", "jf17k": "JF17K", "hotpotqa": "HotpotQA"}
+QUERIES = {"synthetic": 400, "jf17k": 1000, "hotpotqa": 1000}
+STYLE = {"Exact": ("#222222", "s"), "MOEA-RedBlue": ("#C0392B", "o"), "MOEA-v1": ("#E08E45", "^"),
+         "Ratio-Greedy": ("#2471A3", "D"), "Standard-NSGA-II": ("#6B6B6B", "v")}
+LOCKS = {"Optimal-Lock": ("#222222", "s"), "MOEA-Blue": ("#C0392B", "o"), "Coverage-Lock": ("#2471A3", "D"),
+         "Random-Active-Lock": ("#E08E45", "^"), "Hub-Lock": ("#6B6B6B", "v")}
+plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "legend.fontsize": 7.5,
+                     "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False, "pdf.fonttype": 42, "savefig.bbox": "tight"})
+
+
+def fronts(out: Path):
+    df = pd.read_csv(out / "red_fronts.csv")
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.3), layout="constrained")
+    for ax, d in zip(axes, TITLE):
+        for m, (c, mk) in STYLE.items():
+            x = df[(df.dataset == d) & (df.method == m) & (df.seed == 1) & (df.f1_count > 0)].sort_values("f2")
+            ax.plot(x.f2, 100 * x.f1_count / QUERIES[d], color=c, marker=mk, ms=6 if m == "Exact" else 3, lw=0.9,
+                    mfc="none" if m == "Exact" else c, drawstyle="steps-post", label=m, zorder=5 if m == "Exact" else 3)
+        ax.set(title=TITLE[d], xlabel="Stealth cost $f_2$")
+        ax.set_ylim(0)
+        ax.margins(x=0.05)
+    axes[0].set_ylabel("Disrupted queries (%)")
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncols=5)
+    fig.savefig(out / "fig_fronts.pdf")
+    plt.close(fig)
+
+
+def quality(out: Path):
+    df = pd.read_csv(out / "red_runs.csv")
+    names = ["MOEA-RedBlue", "MOEA-v1", "Ratio-Greedy", "Completion-Greedy", "Standard-NSGA-II", "Random-Attack"]
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.1), sharey=True, layout="constrained")
+    for ax, d in zip(axes, TITLE):
+        for i, m in enumerate(names):
+            v = np.sort(100 * df[(df.dataset == d) & (df.method == m)].hv_ratio.to_numpy())
+            ax.plot(v, i + np.linspace(-0.25, 0.25, len(v)), "o", ms=2.2, color="#9A9A9A", zorder=2)
+            ax.plot([np.median(v)] * 2, [i - 0.36, i + 0.36], color="#C0392B" if i == 0 else "#222222", lw=2, zorder=3)
+        ax.axvline(100, color="#222222", lw=0.8, ls=":")
+        ax.set(title=TITLE[d], xlabel="Hypervolume, % of exact optimum", xlim=(-4, 104))
+        ax.grid(axis="x", lw=0.4, color="#DDDDDD")
+        ax.set_axisbelow(True)
+    axes[0].set_yticks(range(len(names)), names)
+    axes[0].invert_yaxis()
+    fig.savefig(out / "fig_quality.pdf")
+    plt.close(fig)
+
+
+def defence(out: Path):
+    df = pd.read_csv(out / "blue_summary.csv")
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.3), layout="constrained")
+    for ax, d in zip(axes, TITLE):
+        x = df[df.dataset == d]
+        budgets = sorted(x.budget.unique())
+        n = QUERIES[d] / 100
+        for j, (m, (c, mk)) in enumerate(LOCKS.items()):
+            y = x[x.strategy == m].sort_values("budget")
+            pos = np.arange(len(budgets)) + (j - 2) * 0.09
+            ax.plot(pos, y.residual_exact / n, color=c, marker=mk, ms=4, lw=0.9, label=m,
+                    mfc="none" if m == "Optimal-Lock" else c)
+            if m == "Optimal-Lock":
+                ax.vlines(pos, y.optimal_lower_bound / n, y.residual_exact / n, color=c, lw=2.5, alpha=0.35,
+                          label="Gap to proven bound")
+        ax.axhline(x.base.mean() / n, color="#222222", lw=0.8, ls=":", label="No defence")
+        ax.set(title=TITLE[d], xlabel="Locked facts $B$", xticks=range(len(budgets)), xticklabels=budgets)
+        ax.set_ylim(0, x.base.mean() / n * 1.08)
+    axes[0].set_ylabel("Disrupted queries under\noptimal attack (%)")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="outside lower center", ncols=4)
+    fig.savefig(out / "fig_defence.pdf")
+    plt.close(fig)
+
+
+def draw_all(out: Path):
+    fronts(out)
+    quality(out)
+    defence(out)

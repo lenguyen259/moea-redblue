@@ -1,0 +1,168 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\input{generated/macros}
+\graphicspath{{../results/}}
+
+\title{MOEA-RedBlue: Exact and Evolutionary Red-Teaming with Certified Hardening for Multi-Path Knowledge Hypergraph Retrieval}
+\author{\IEEEauthorblockN{Pham Hoang Le Nguyen}
+\IEEEauthorblockA{Faculty of Computer Science, University of Information Technology, VNU-HCM, Ho Chi Minh City, Vietnam\\
+nguyenphl@uit.edu.vn}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A multi-hop retriever over an n-ary knowledge graph can fall back on alternative reasoning paths, so a query fails only when every path has lost a fact. We study two questions about this model: which few facts should an attacker corrupt, trading disrupted queries against detectability, and which few facts should a defender lock so that the best remaining attack is as weak as possible. Earlier work, including the first version of this paper, answered both with heuristics, whose results bound the true damage from one side only. We give exact answers. The full attack Pareto front is computed with one small integer program per level of disruption, and it was proven optimal on all 90 benchmark runs, in about ten seconds on average on JF17K (98{,}189 facts). A lock is optimal if and only if it meets every attack above a threshold; this turns the min-max defense into an implicit hitting-set problem whose bounds certify the result. Against these references we measure an NSGA-II variant with query-completion and exchange operators: it reaches \JFMOEARedblueHV\% of the optimal hypervolume on JF17K, against \JFMOEAVoneHV\% for our earlier operators and \JFRatioGreedyHV\% for ratio-greedy. We also report where the approach does not help, and a check with a BM25 retriever that shows the structural model to be a pessimistic estimate of real failures. The model's properties and the optimality criterion for locks are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+Retrieval-augmented generation grounds language models in external facts~\cite{lewis2020rag}, and graph-based retrievers organise those facts for multi-hop questions~\cite{gutierrez2025hipporag2}. Corrupting a few of them can change answers: PoisonedRAG injects passages~\cite{zou2024poisonedrag}, while GRAGPoison~\cite{liang2025fire} and LogicPoison~\cite{xiao2026logicpoison} target the relations and the topology of the graph itself. Many facts involve more than two entities, so we model the graph as a hypergraph~\cite{wen2016jf17k}, and we let every query keep several fallback paths.
+
+Two properties make this setting hard. First, breaking one of two paths gains nothing until the second is broken, so one-step gains mislead greedy search. Second, the value of a defense is defined by the \emph{best} attack that remains. If that attack is searched for with a heuristic, a weak search looks like a strong defense. The first version of this work had this flaw: its tables contained \emph{negative} reductions for some locks, which is impossible for optimal attacks (Theorem~\ref{thm:anti}) and proves that some of its baseline attacks were not optimal.
+
+\textbf{Contributions.} (i)~An integer program for the attack and an exact method for the whole two-objective front. (ii)~An optimality criterion for locks and an algorithm that returns a lock with a proven lower bound. (iii)~An evolutionary attacker whose operators see multi-edge gains, measured against the optimum rather than only against other heuristics. (iv)~A reproducible evaluation on held-out workloads, with negative results and an external check with a real retriever. (v)~36 theorems, plus helper lemmas, about the model in Lean~4.37.1~\cite{moura2021lean}, without \texttt{sorry} or added axioms. Lean checks the mathematics, not the Python code, which is tested against brute force on small instances.
+
+\section{Related Work}
+\textbf{Poisoning retrieval and knowledge graphs.} Zhang et al.~\cite{zhang2019kge} poison knowledge graph embeddings by adding or deleting facts. Attacks on retrieval-augmented generation are discussed above; they change text or relations and measure answers of a language model. We study a purely structural question, which facts matter, and need no model queries.
+
+\textbf{Interdiction and fortification.} Choosing facts to lock against a best response is a fortification game. Leitner et al.~\cite{leitner2023fortification} solve binary fortification games with fortification cuts, and Tan{\i}nm{\i}\c{s} and Sinnl~\cite{taninmis2022submodular} give a branch-and-cut method when the follower's objective is submodular. Ours is not submodular in general, but it is monotone, which is all our cuts need. Blocking problems of this kind are often complete for the second level of the polynomial hierarchy when the underlying problem is NP-complete~\cite{grune2026blocking}, so no method can be expected to close every large instance.
+
+\textbf{Evolutionary search.} We build on NSGA-II~\cite{deb2002nsga2} and measure fronts by hypervolume~\cite{zitzler1999spea}. Wang et al.~\cite{wang2021memetic} use a memetic algorithm for a related selection problem, influential nodes in multiplex networks.
+
+\section{Problem}
+Let $H=(V,E)$ be a hypergraph whose hyperedges are facts, and $d(v)$ the number of facts containing entity $v$. A workload $Q$ gives each query $q$ a non-empty set $P_q$ of at most $p_{\max}$ paths, where a path is the set of facts it needs. An attack is a set $S\subseteq E$ with $1\le|S|\le K_{\max}$. It disrupts $q$ if it breaks every path:
+\begin{align}
+f_1(S)&=\tfrac{1}{|Q|}\sum_{q\in Q}\prod_{p\in P_q}\mathbb{I}[p\cap S\neq\emptyset],\label{eq:f1}\\
+f_2(S)&=\sum_{e\in S}c(e),\quad c(e)=1+\alpha\ln\!\Bigl(1+\tfrac{1}{|e|}\sum_{v\in e}d(v)\Bigr).\label{eq:f2}
+\end{align}
+The attacker maximises $f_1$ and minimises $f_2$. The defender locks a set $D$ of $B$ facts and wants
+\begin{equation}
+\min_{|D|\le B}\ \max_{S\cap D=\emptyset,\;1\le|S|\le K_{\max}} f_1(S).\label{eq:minmax}
+\end{equation}
+
+If every query has one path, $f_1$ is a coverage function: monotone, submodular, and NP-hard to maximise under a cardinality limit. With fallback it can lose submodularity, but does not always. The first version claimed that it always does for two or more paths. That is false: one query with paths $\{1\}$ and $\{1,2\}$ gives a submodular $f_1$.
+
+\begin{proposition}\label{prop:nonsub}
+Suppose some query has no fact common to all its paths, and its facts are used by no other query. Then $f_1$ is not submodular.
+\end{proposition}
+\begin{proof}[Proof idea]
+Shrink a set that disrupts $q$ until two facts $a,b$ are both necessary, with remainder $R$. Adding $a$ to $R$ gains nothing, but adding it to $R\cup\{b\}$ gains one query.
+\end{proof}
+
+\section{Exact Attacks}
+For binary $x_e$ (attack fact $e$) and $z_q$ (query $q$ is disrupted), the constraints
+\begin{equation}
+z_q\le\sum_{e\in p}x_e\quad\forall q,\ p\in P_q,\qquad \sum_e x_e\le K_{\max}\label{eq:milp}
+\end{equation}
+express \eqref{eq:f1} exactly. Identical queries are merged with weights, and paths that contain another path of the same query are dropped, since breaking the smaller one breaks both. Only facts on some path need a variable, which leaves about 4{,}400 of 98{,}189 on JF17K. Maximising $\sum_q z_q$ gives the largest blast radius.
+
+Because $|Q|f_1$ is an integer, the whole front follows by solving, for each level $k=1,2,\dots$, the program ``minimise $f_2$ subject to $\sum_q z_q\ge k$'' and skipping levels already reached. We solve all programs with HiGHS~\cite{huangfu2018highs} and a zero relative gap, and recompute $f_1$ and $f_2$ of every returned set outside the solver. ``Proven'' therefore means proven up to the solver's numerical tolerances.
+
+\section{Evolutionary Attacks}
+The evolutionary attacker is NSGA-II on fact sets, with population 100, 50 generations, crossover rate 0.85 and mutation rate 0.65. Half of the initial sets are drawn from facts on some path, weighted by coverage over cost. Crossover keeps the common facts of both parents and samples from their symmetric difference. From the first version it inherits three mutations (add, remove, swap to a cheaper neighbour) and the demotion of duplicate objective vectors. We add two:
+\begin{itemize}
+\item \emph{Complete}: pick an undisrupted query and add a cheapest set of facts that breaks all its surviving paths. This is a gain that single-fact moves cannot see.
+\item \emph{Exchange}: drop a fact, compute the exact gain of every candidate with one sparse product, and add a good one according to gain$/c(e)^u$ for random $u\in[0,1]$.
+\end{itemize}
+Every method, including the baselines, is restricted to unlocked facts.
+
+\section{Certified Defense}
+Write $\mathrm{opt}(D)$ for the inner maximum of \eqref{eq:minmax}, counted in queries.
+
+\begin{theorem}[Antitonicity]\label{thm:anti}
+If $D_1\subseteq D_2$ then $\mathrm{opt}(D_2)\le\mathrm{opt}(D_1)$.
+\end{theorem}
+\begin{theorem}[Optimality criterion]\label{thm:hit}
+$\mathrm{opt}(D)\le t$ if and only if $D$ meets every feasible attack that disrupts more than $t$ queries.
+\end{theorem}
+\begin{theorem}[Packing bound]\label{thm:pack}
+If more than $|D|$ pairwise disjoint feasible attacks each disrupt more than $t$ queries, then $\mathrm{opt}(D)>t$.
+\end{theorem}
+Theorem~\ref{thm:hit} holds because an attack that $D$ misses is still available, and one that $D$ meets is not. Theorem~\ref{thm:pack} follows, since $D$ would need a different fact for each disjoint attack.
+
+To decide whether some lock of size $B$ achieves $\mathrm{opt}(D)<t$, we keep a pool of known attacks. A master program looks for a lock that (a)~meets every pooled attack of value at least $t$ and (b)~for the strongest pooled attacks, restores enough queries that the unlocked part of the attack disrupts fewer than $t$; (b) is valid because that part is still available to the attacker. If no such lock exists, $t$ is a lower bound for \emph{every} lock of size $B$. Otherwise the exact attacker looks for attacks that the lock misses. If there are none, the lock proves an upper bound; if there are, they join the pool. The pool can only grow finitely often, so the procedure terminates, and a binary search over $t$ gives the optimum. If time runs out, both bounds are still valid and we report the interval.
+
+As heuristics we test the first version's rule, which scores a fact by its weighted frequency on the attack front (``criticality''), using the evolutionary or the exact front, and simple rules: most-used facts (``coverage''), highest mean degree (``hub''), random facts, and random facts that lie on some path.
+
+\section{Experiments}
+\subsection{Setup}
+Table~\ref{tab:data} describes the workloads. \textbf{JF17K}~\cite{wen2016jf17k} is the union of the three splits distributed with HypE~\cite{fatemi2020hype}, with facts on the same entity set merged. A query is a pair of entities, found by a random two-step walk, that share no fact but are linked by at least two two-fact paths; its three cheapest paths are kept. \textbf{HotpotQA}~\cite{yang2018hotpotqa} is the 1{,}000-question sample distributed with HippoRAG~\cite{gutierrez2025hipporag2}. A paragraph is a hyperedge over its title and the titles it mentions. The first path of a question is its annotated supporting paragraphs; a fallback replaces an answer-bearing one by another linked context paragraph that contains the answer. \textbf{Synthetic} has cheap bottleneck facts that carry all queries, and high-degree decoys that carry none.
+
+\begin{table}[t]
+\centering\caption{Workloads (seed 1 for the random ones). The last-but-one row is the share of queries that no single fact can disrupt.}\label{tab:data}
+\small\input{generated/datasets}
+\end{table}
+
+$K_{\max}=10$ and $\alpha=1$ unless stated. Workload seed 0 was used to design the operators; all reported runs use later seeds. On JF17K and Synthetic each of the 30 runs has its own workload. HotpotQA is one fixed workload, so its 30 runs only vary the random choices of the methods. Hypervolume uses the reference point $f_1=0$, $f_2=1.05$ times the sum of the $K_{\max}$ largest costs, and is reported as a share of the exact optimum. Paired Wilcoxon tests on the hypervolume are Holm-corrected within a dataset. Times were measured with four processes running side by side on a four-core machine, one thread each.
+
+\subsection{Attacks}
+\begin{table*}[t]
+\centering\caption{Attacks, means over 30 runs. Max: most disrupted queries. HV\%: hypervolume as a share of the proven optimum. s: seconds for the whole run.}\label{tab:red}
+\small\input{generated/red}
+\end{table*}
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{fig_quality.pdf}
+\caption{Hypervolume of every run relative to the proven optimum (dotted line). Grey points are the 30 runs, bars their median.}\label{fig:quality}\end{figure*}
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{fig_fronts.pdf}
+\caption{Attack fronts for seed 1. The exact front is complete: no feasible attack lies above it.}\label{fig:fronts}\end{figure*}
+
+%%RED%%
+
+\subsection{Defense}
+\begin{table*}[t]
+\centering\caption{Queries that the \emph{optimal} attack still disrupts after locking $B$ facts (lower is better), means over five workloads (one for HotpotQA). None: no lock. An interval in the Optimal column is a proven lower bound and the value of the best lock found.}\label{tab:blue}
+\small\input{generated/blue}
+\end{table*}
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{fig_defence.pdf}
+\caption{Damage of the optimal attack under each lock. Shaded bars: gap between the best lock found and the proven lower bound.}\label{fig:defence}\end{figure*}
+
+%%BLUE%%
+
+\subsection{Sensitivity}
+\begin{table}[t]
+\centering\caption{Exact attack on JF17K when one setting changes, means over three workloads. The default is $p_{\max}=3$, $K_{\max}=10$, $|Q|=1{,}000$. With $p_{\max}=1$ queries may have a single path.}\label{tab:sens}
+\small\input{generated/sensitivity}
+\end{table}
+%%SENS%%
+
+\subsection{Does the model predict a real retriever?}
+\begin{table}[t]
+\centering\caption{HotpotQA with BM25 (top 10). Predicted: answerable questions the model calls disrupted. Lost: answerable questions the retriever fails on after the attack.}\label{tab:retr}
+\small\input{generated/retriever}
+\end{table}
+%%RETR%%
+
+\section{Limitations}
+The attacker and the defender are assumed to know the workload and its indexed paths; an attacker without this knowledge is weaker. Paths are fixed in advance, whereas a live retriever may find new ones after an attack. The stealth cost is a modelling choice and was not calibrated against a deployed monitor. Attacks remove facts from use; injecting false facts is a different threat. HotpotQA has little fallback in this construction and tests the coverage case more than the multi-path case. The problems are NP-hard, so the fact that they were solved here says nothing about every graph; where the defense search ran out of time we report the gap. No language model was run, so the results concern retrieval and not final answers.
+
+\section{Conclusion}
+%%CONC%%
+
+\appendix
+\section*{Formal results and reproduction}
+\texttt{lean/MoeaRedBlueProofs.lean} compiles with Lean 4.37.1 and no libraries. Sections~1--7 contain the 19 theorems of the first version. Sections~8--14 add 17: Proposition~\ref{prop:nonsub} and the counterexamples to the earlier claim; the cost properties for costs in any ordered commutative ring, since $c(e)$ is not an integer; the size bound for crossover; hypervolume monotonicity for whole fronts; what a heuristic attack does and does not show about a defense; and Theorems~\ref{thm:hit} and~\ref{thm:pack} with the validity of cut~(b). Theorem~\ref{thm:anti} is \texttt{blueteam\_max\_f1\_antitone}. The README lists the commands that regenerate every table and figure. Tables are generated from the result files, not typed.
+
+\begin{thebibliography}{99}\footnotesize
+\bibitem{lewis2020rag} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Proc. NeurIPS}, vol. 33, 2020, pp. 9459--9474.
+\bibitem{gutierrez2025hipporag2} B. J. Guti\'errez et al., ``From RAG to memory: Non-parametric continual learning for large language models,'' in \emph{Proc. ICML}, 2025.
+\bibitem{zou2024poisonedrag} W. Zou, R. Geng, B. Wang, and J. Jia, ``PoisonedRAG: Knowledge corruption attacks to retrieval-augmented generation of large language models,'' arXiv:2402.07867, 2024.
+\bibitem{liang2025fire} J. Liang et al., ``GraphRAG under fire,'' arXiv:2501.14050, 2025.
+\bibitem{xiao2026logicpoison} Y. Xiao et al., ``LogicPoison: Logical attacks on graph retrieval-augmented generation,'' arXiv:2604.02954, 2026.
+\bibitem{wen2016jf17k} J. Wen, J. Li, Y. Mao, S. Chen, and R. Zhang, ``On the representation and embedding of knowledge bases beyond binary relations,'' in \emph{Proc. IJCAI}, 2016, pp. 1300--1306.
+\bibitem{moura2021lean} L. de Moura and S. Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc. CADE-28}, 2021, pp. 625--635.
+\bibitem{zhang2019kge} H. Zhang et al., ``Data poisoning attack against knowledge graph embedding,'' in \emph{Proc. IJCAI}, 2019, pp. 4853--4859.
+\bibitem{leitner2023fortification} M. Leitner, I. Ljubi\'c, M. Monaci, M. Sinnl, and K. Tan{\i}nm{\i}\c{s}, ``An exact method for binary fortification games,'' \emph{Eur. J. Oper. Res.}, vol. 307, no. 3, pp. 1026--1039, 2023.
+\bibitem{taninmis2022submodular} K. Tan{\i}nm{\i}\c{s} and M. Sinnl, ``A branch-and-cut algorithm for submodular interdiction games,'' \emph{INFORMS J. Comput.}, vol. 34, no. 5, pp. 2634--2657, 2022.
+\bibitem{grune2026blocking} C. Gr\"une and L. Wulf, ``The complexity of blocking all solutions,'' arXiv:2502.05348, 2025.
+\bibitem{deb2002nsga2} K. Deb, A. Pratap, S. Agarwal, and T. Meyarivan, ``A fast and elitist multiobjective genetic algorithm: NSGA-II,'' \emph{IEEE Trans. Evol. Comput.}, vol. 6, no. 2, pp. 182--197, 2002.
+\bibitem{zitzler1999spea} E. Zitzler and L. Thiele, ``Multiobjective evolutionary algorithms: A comparative case study and the strength Pareto approach,'' \emph{IEEE Trans. Evol. Comput.}, vol. 3, no. 4, pp. 257--271, 1999.
+\bibitem{wang2021memetic} S. Wang, J. Liu, and Y. Jin, ``Finding influential nodes in multiplex networks using a memetic algorithm,'' \emph{IEEE Trans. Cybern.}, vol. 51, no. 2, pp. 900--912, 2021.
+\bibitem{huangfu2018highs} Q. Huangfu and J. A. J. Hall, ``Parallelizing the dual revised simplex method,'' \emph{Math. Program. Comput.}, vol. 10, no. 1, pp. 119--142, 2018.
+\bibitem{fatemi2020hype} B. Fatemi, P. Taslakian, D. Vazquez, and D. Poole, ``Knowledge hypergraphs: Prediction beyond binary relations,'' in \emph{Proc. IJCAI}, 2020.
+\bibitem{yang2018hotpotqa} Z. Yang et al., ``HotpotQA: A dataset for diverse, explainable multi-hop question answering,'' in \emph{Proc. EMNLP}, 2018, pp. 2369--2380.
+\end{thebibliography}
+\end{document}

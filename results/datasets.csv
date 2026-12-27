@@ -1,0 +1,4 @@
+dataset,entities,hyperedges,incidence_nnz,mean_arity,max_arity,queries,paths,mean_paths,single_path_share,needs_two_or_more_edges_share,active_hyperedges
+synthetic,2000,5000,19513,3.9026,6,400,800,2,0,1,274
+jf17k,29177,98189,255980,2.607013006,6,1000,2796,2.796,0,0.652,4403
+hotpotqa,9811,9811,26158,2.66619101,15,1000,1233,1.233,0.859,0.031,2191

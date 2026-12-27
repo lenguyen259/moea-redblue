@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Reproduce every number in results/. Example: python3 src/experiments.py --dataset jf17k
+
+Workload seed 0 was used while designing the operators; reported runs use seeds 1, 2, ...
+HotpotQA is one fixed workload, so there the seeds only change the randomised methods.
+"""
+from __future__ import annotations
+
+import argparse
+import time
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import wilcoxon
+
+import blue_team as bt
+import red_team as rt
+from exact import AttackModel
+from hypergraph import load_workload
+from simulator import RetrievalSimulator
+
+OUT = Path(__file__).resolve().parent.parent / "results"
+DATASETS = ("synthetic", "jf17k", "hotpotqa")
+STOCHASTIC = {
+    "MOEA-RedBlue": lambda sim, s: rt.MOEARedTeam(sim, seed=s).run(),
+    "MOEA-v1": rt.paper_operators,
+    "Standard-NSGA-II": rt.standard_nsga2,
+    "Random-Attack": rt.random_attack,
+    "no-aware-init": lambda sim, s: rt.MOEARedTeam(sim, seed=s, aware_init=False, name="no-aware-init").run(),
+    "no-duplicate-demotion": lambda sim, s: rt.MOEARedTeam(sim, seed=s, demote=False, name="no-duplicate-demotion").run(),
+    "no-crossover": lambda sim, s: rt.MOEARedTeam(sim, seed=s, pc=0.0, name="no-crossover").run(),
+}
+GREEDY = {"Ratio-Greedy": rt.ratio_greedy, "Completion-Greedy": rt.completion_greedy, "Hub-Greedy": rt.hub_greedy}
+
+
+def setup(dataset: str, seed: int, k_max: int = 10, **kw):
+    w = load_workload(dataset, seed, **kw)
+    return w, RetrievalSimulator(w, k_max), AttackModel(w, k_max)
+
+
+def red_job(job) -> tuple[list[dict], list[dict], list[dict]]:
+    dataset, seed = job
+    _, sim, model = setup(dataset, seed)
+    t0 = time.perf_counter()
+    front, proven = model.pareto_front()
+    exact_s = time.perf_counter() - t0
+    pts = [(a.count, sim.f2(a.edges)) for a in front]
+    hv = sim.hypervolume(pts)
+    rows = [{"dataset": dataset, "seed": seed, "method": "Exact", "max_f1_count": pts[-1][0], "hv": hv,
+             "hv_ratio": 1.0, "seconds": exact_s, "proven": proven}]
+    fronts = [{"dataset": dataset, "seed": seed, "method": "Exact", "f1_count": a, "f2": b} for a, b in pts]
+    curves = []
+    for name, f in [*STOCHASTIC.items(), *GREEDY.items()]:
+        r = f(sim) if name in GREEDY else f(sim, seed)
+        h = sim.hypervolume(r.points)
+        if proven and (h > hv * (1 + 1e-9) or r.max_count > pts[-1][0]):
+            raise RuntimeError(f"{name} beats a proven optimum: the model or the simulator is wrong")
+        rows.append({"dataset": dataset, "seed": seed, "method": name, "max_f1_count": r.max_count, "hv": h,
+                     "hv_ratio": h / hv, "seconds": r.seconds, "proven": False})
+        fronts += [{"dataset": dataset, "seed": seed, "method": name, "f1_count": a, "f2": b} for a, b in r.points]
+        curves += [{"dataset": dataset, "seed": seed, "method": name, "generation": g, "hv_ratio": c / hv}
+                   for g, c in enumerate(r.hv_curve)]
+    return rows, fronts, curves
+
+
+def blue_job(job) -> list[dict]:
+    dataset, seed, budget, limit = job
+    _, sim, model = setup(dataset, seed)
+    base = model.max_f1()
+    front = rt.MOEARedTeam(sim, seed=seed).run().sets
+    v1_front = rt.paper_operators(sim, seed).sets
+    exact_front = [(a.edges, a.count, sim.f2(a.edges)) for a in model.pareto_front()[0]]
+    locks = {"MOEA-Blue": bt.criticality_lock(sim, front, budget),
+             "MOEA-Blue (v1 front)": bt.criticality_lock(sim, v1_front, budget),
+             "Exact-front criticality": bt.criticality_lock(sim, exact_front, budget),
+             "Coverage-Lock": bt.coverage_lock(sim, budget),
+             "Hub-Lock": bt.hub_lock(sim, budget),
+             "Random-Lock": bt.random_lock(sim, budget, seed),
+             "Random-Active-Lock": bt.random_active_lock(sim, budget, seed)}
+    opt = bt.optimal_lock(sim, model, budget, list(locks.values()), time_limit=limit)
+    locks["Optimal-Lock"] = opt.lock
+    rows = []
+    for name, D in locks.items():
+        a = model.max_f1(D)
+        # what a study that re-attacks only with the first version's MOEA would have reported
+        heuristic = [rt.paper_operators(sim, 1000 * seed + i, D).max_count for i in range(3)]
+        if max(heuristic) > a.count or a.count < opt.lower:
+            raise RuntimeError("a proven bound is violated")
+        rows.append({"dataset": dataset, "seed": seed, "budget": budget, "strategy": name, "base": base.count,
+                     "residual_exact": a.count, "reduction_pct": 100 * (1 - a.count / base.count),
+                     "residual_v1_reattack": float(np.mean(heuristic)), "optimal_lower_bound": opt.lower,
+                     "optimal_upper_bound": opt.upper, "seconds": opt.seconds if name == "Optimal-Lock" else np.nan})
+    return rows
+
+
+def sensitivity_job(job) -> dict:
+    """Exact attack on JF17K when one setting changes."""
+    label, value, seed = job
+    kw, k = {}, 10
+    if label == "k_max":
+        k = value
+    else:
+        kw[label] = value
+    if label == "p_max" and value == 1:
+        kw["min_paths"] = 1
+    w, sim, model = setup("jf17k", seed, k, **kw)
+    a = model.max_f1(time_limit=120)
+    g = rt.ratio_greedy(sim)
+    return {"setting": label, "value": value, "seed": seed, "queries": sim.n_queries, "mean_paths": w.stats()["mean_paths"],
+            "exact_count": a.count, "upper_bound": a.bound, "proven": a.optimal, "exact_f1": a.count / sim.n_queries,
+            "ratio_greedy_count": g.max_count, "exact_seconds": a.seconds}
+
+
+def retriever_table() -> pd.DataFrame:
+    from retriever import RetrieverCheck
+    check, rows = RetrieverCheck(), []
+    for k in (10, 20, 50):
+        _, sim, model = setup("hotpotqa", 0, k)
+        a = model.max_f1(time_limit=120)
+        rng = np.random.default_rng(k)
+        sets = {"Exact": a.edges, "Random active facts": frozenset(int(e) for e in rng.choice(sim.active, k, replace=False)),
+                "Hub facts": rt.hub_greedy(sim).sets[-1][0] if rt.hub_greedy(sim).sets else frozenset()}
+        for name, S in sets.items():
+            rows.append({"k_max": k, "attack": name, "model_disrupted_all": sim.f1_count(S), **check.compare(S, sim.disrupted(S))})
+    return pd.DataFrame(rows)
+
+
+def summarise_red(runs: pd.DataFrame) -> pd.DataFrame:
+    g = runs.groupby(["dataset", "method"], sort=False)
+    out = g.agg(runs=("seed", "size"), max_f1_mean=("max_f1_count", "mean"), max_f1_sd=("max_f1_count", "std"),
+                hv_mean=("hv", "mean"), hv_sd=("hv", "std"), hv_ratio_mean=("hv_ratio", "mean"),
+                hv_ratio_min=("hv_ratio", "min"), seconds_mean=("seconds", "mean")).reset_index()
+    p = []
+    for ds, m in zip(out.dataset, out.method):
+        a = runs[(runs.dataset == ds) & (runs.method == "MOEA-RedBlue")].sort_values("seed").hv.to_numpy()
+        b = runs[(runs.dataset == ds) & (runs.method == m)].sort_values("seed").hv.to_numpy()
+        p.append(np.nan if m == "MOEA-RedBlue" or np.allclose(a, b, rtol=1e-12) else wilcoxon(a, b).pvalue)
+    out["wilcoxon_p"] = p
+    # Holm correction within each dataset
+    out["wilcoxon_p_holm"] = np.nan
+    for ds in out.dataset.unique():
+        s = out.loc[out.dataset == ds, "wilcoxon_p"].dropna().sort_values()
+        adj = np.minimum(1, np.maximum.accumulate(s.to_numpy() * np.arange(len(s), 0, -1)))
+        out.loc[s.index, "wilcoxon_p_holm"] = adj
+    return out
+
+
+def save(df: pd.DataFrame, name: str, keys: list[str]):
+    """Write the rows, replacing earlier rows of the same datasets."""
+    path = OUT / name
+    if path.exists() and "dataset" in df:
+        old = pd.read_csv(path)
+        df = pd.concat([old[~old.dataset.isin(df.dataset.unique())], df])
+    df.sort_values(keys, kind="stable").to_csv(path, index=False, float_format="%.10g")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dataset", choices=[*DATASETS, "all"], default="all")
+    ap.add_argument("--part", choices=["red", "blue", "sensitivity", "retriever", "figures", "all"], default="all")
+    ap.add_argument("--seeds", type=int, default=30, help="Red-Team runs per dataset")
+    ap.add_argument("--blue-seeds", type=int, default=5, help="Blue-Team workloads per dataset")
+    ap.add_argument("--time-limit", type=float, default=300, help="seconds per optimal-lock search")
+    ap.add_argument("--workers", type=int, default=4)
+    args = ap.parse_args()
+    OUT.mkdir(exist_ok=True)
+    names = DATASETS if args.dataset == "all" else (args.dataset,)
+
+    def want(part):
+        return args.part in (part, "all")
+
+    with Pool(args.workers) as pool:
+        if want("red"):
+            res = pool.map(red_job, [(d, s) for d in names for s in range(1, args.seeds + 1)], chunksize=1)
+            runs, fronts, curves = (pd.DataFrame([x for r in res for x in r[i]]) for i in range(3))
+            save(runs, "red_runs.csv", ["dataset", "seed"])
+            save(fronts, "red_fronts.csv", ["dataset", "seed"])
+            save(curves, "red_curves.csv", ["dataset", "seed"])
+            save(summarise_red(runs), "red_summary.csv", ["dataset"])
+        if want("blue"):
+            jobs = [(d, s, b, args.time_limit) for d in names
+                    for s in range(1, (1 if d == "hotpotqa" else args.blue_seeds) + 1) for b in (5, 10, 20)]
+            blue = pd.DataFrame([x for r in pool.imap(blue_job, jobs) for x in r])
+            save(blue, "blue_runs.csv", ["dataset", "budget", "seed"])
+            save(blue.groupby(["dataset", "budget", "strategy"], sort=False).agg(
+                workloads=("seed", "size"), base=("base", "mean"), residual_exact=("residual_exact", "mean"),
+                reduction_pct=("reduction_pct", "mean"), reduction_sd=("reduction_pct", "std"),
+                residual_v1_reattack=("residual_v1_reattack", "mean"), optimal_lower_bound=("optimal_lower_bound", "mean"),
+                optimal_upper_bound=("optimal_upper_bound", "mean")).reset_index(), "blue_summary.csv", ["dataset", "budget"])
+        if want("sensitivity") and "jf17k" in names:
+            jobs = [(n, v, s) for n, vs in (("p_max", (1, 2, 3, 5, 10)), ("k_max", (5, 10, 20, 50)),
+                                            ("n_queries", (1000, 5000))) for v in vs for s in (1, 2, 3)]
+            pd.DataFrame(pool.map(sensitivity_job, jobs, chunksize=1)).to_csv(
+                OUT / "sensitivity.csv", index=False, float_format="%.10g")
+    if want("red") or want("blue") or args.part == "all":
+        pd.DataFrame([load_workload(d, 1).stats() for d in DATASETS]).to_csv(
+            OUT / "datasets.csv", index=False, float_format="%.10g")
+    if want("retriever") and "hotpotqa" in names:
+        retriever_table().to_csv(OUT / "retriever.csv", index=False)
+    if args.part in ("figures", "all"):
+        from figures import draw_all
+        draw_all(OUT)
+
+
+if __name__ == "__main__":
+    main()
