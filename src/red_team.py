@@ -148,13 +148,14 @@ class MOEARedTeam:
         return new
 
     def _exchange(self, S: frozenset) -> frozenset:
-        if len(S) > 1 and (len(S) >= self.K or self.rng.random() < 0.5):
+        old = S
+        if len(S) >= self.K or (len(S) > 1 and self.rng.random() < 0.5):
             S = S - {int(self.rng.choice(sorted(S)))}
         gain, _ = self.sim.marginal(S)
         u = self.rng.random() if self.rng.random() < 0.5 else 0.0
         score = gain[self.active] / self.sim.cost[self.active] ** u
         if score.max() <= 0:
-            return self._complete(S)
+            return self._complete(S) or old                 # S is empty here only if K = 1
         top = np.argsort(-score, kind="stable")[:10]
         return S | {int(self.rng.choice(self.active[top], p=score[top] / score[top].sum()))}
 

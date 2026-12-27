@@ -153,3 +153,18 @@ def test_jf17k_workload():
 def test_hotpotqa_workload():
     w = load_workload("hotpotqa")
     assert len(w.queries) == 1000 and w.stats()["single_path_share"] == pytest.approx(0.859)
+
+
+@pytest.mark.parametrize("k", [1, 2, 3])
+def test_every_attacker_respects_small_budgets(k):
+    """The full set of mutations must stay feasible even if a set may hold a single edge."""
+    w = synthetic_hub_trap(1)
+    sim, top = RetrievalSimulator(w, k), AttackModel(w, k).max_f1()
+    lock = bt.coverage_lock(sim, 3)
+    for D in ((), lock):
+        runs = [rt.MOEARedTeam(sim, seed=s, gens=15, locked=D).run() for s in (1, 2)]
+        runs += [rt.paper_operators(sim, 1, D, gens=15), rt.standard_nsga2(sim, 1, D, gens=15), rt.ratio_greedy(sim, D),
+                 rt.completion_greedy(sim, D), rt.hub_greedy(sim, D), rt.random_attack(sim, 1, D, budget=200)]
+        for r in runs:
+            assert all(1 <= len(S) <= k and S.isdisjoint(D) for S, _, _ in r.sets), r.method
+            assert r.max_count <= top.count, r.method

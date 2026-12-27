@@ -16,7 +16,7 @@ Python 3.13 was used; Lean and LaTeX are only needed for the proofs and the PDF.
 ```bash
 pip install -r requirements.txt
 python3 data/download_data.py          # JF17K and a 1,000-question HotpotQA sample, checksummed
-pytest tests                           # about 15 s
+pytest tests                           # under a minute
 
 python3 src/experiments.py             # everything below, about an hour on 4 cores
 python3 src/tables.py                  # LaTeX tables from results/*.csv

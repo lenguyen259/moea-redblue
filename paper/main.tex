@@ -35,12 +35,12 @@ Two properties make this setting hard. First, breaking one of two paths gains no
 \textbf{Evolutionary search.} We build on NSGA-II~\cite{deb2002nsga2} and measure fronts by hypervolume~\cite{zitzler1999spea}. Wang et al.~\cite{wang2021memetic} use a memetic algorithm for a related selection problem, influential nodes in multiplex networks.
 
 \section{Problem}
-Let $H=(V,E)$ be a hypergraph whose hyperedges are facts, and $d(v)$ the number of facts containing entity $v$. A workload $Q$ gives each query $q$ a non-empty set $P_q$ of at most $p_{\max}$ paths, where a path is the set of facts it needs. An attack is a set $S\subseteq E$ with $1\le|S|\le K_{\max}$. It disrupts $q$ if it breaks every path:
+Let $H=(V,E)$ be a hypergraph whose hyperedges are facts, and $d(v)$ the number of facts containing entity $v$. A workload $Q$ gives each query $q$ a non-empty set $P_q$ of at most $p_{\max}$ paths, where a path is the non-empty set of facts it needs. An attack is a set $S\subseteq E$ with $1\le|S|\le K_{\max}$. It disrupts $q$ if it breaks every path:
 \begin{align}
 f_1(S)&=\tfrac{1}{|Q|}\sum_{q\in Q}\prod_{p\in P_q}\mathbb{I}[p\cap S\neq\emptyset],\label{eq:f1}\\
 f_2(S)&=\sum_{e\in S}c(e),\quad c(e)=1+\alpha\ln\!\Bigl(1+\tfrac{1}{|e|}\sum_{v\in e}d(v)\Bigr).\label{eq:f2}
 \end{align}
-The attacker maximises $f_1$ and minimises $f_2$. The defender locks a set $D$ of $B$ facts and wants
+The attacker maximises $f_1$ and minimises $f_2$. The defender locks a set $D$ of up to $B$ facts and wants
 \begin{equation}
 \min_{|D|\le B}\ \max_{S\cap D=\emptyset,\;1\le|S|\le K_{\max}} f_1(S).\label{eq:minmax}
 \end{equation}
@@ -67,7 +67,7 @@ Because $|Q|f_1$ is an integer, the whole front follows by solving, for each lev
 The evolutionary attacker is NSGA-II on fact sets, with population 100, 50 generations, crossover rate 0.85 and mutation rate 0.65. Half of the initial sets are drawn from facts on some path, weighted by coverage over cost. Crossover keeps the common facts of both parents and samples from their symmetric difference. From the first version it inherits three mutations (add, remove, swap to a cheaper neighbour) and the demotion of duplicate objective vectors. We add two:
 \begin{itemize}
 \item \emph{Complete}: pick a random query and, if it is not yet disrupted, add a cheapest set of unlocked facts that breaks all its surviving paths, dropping the least useful old facts if the set grows beyond $K_{\max}$. This is a gain that single-fact moves cannot see.
-\item \emph{Exchange}: drop a random fact (always when the set is full, otherwise half of the time, never the only one), compute the exact gain of every candidate with sparse products, and add one of the ten best by gain$/c(e)^u$, where $u$ is 0 half of the time and uniform in $[0,1]$ otherwise.
+\item \emph{Exchange}: drop a random fact (always when the set is full; otherwise half of the time, but not the only one), compute the exact gain of every candidate with sparse products, and add one of the ten best by gain$/c(e)^u$, where $u$ is 0 half of the time and uniform in $[0,1]$ otherwise.
 \end{itemize}
 Every method, including the baselines, is restricted to unlocked facts. The baselines are ratio-greedy, which adds the fact with the best number of newly disrupted queries per cost; completion-greedy, which adds a whole set of facts that finishes some query, best gain per cost first; hub-greedy, which takes the facts of highest mean degree; plain NSGA-II with uniform operators; and 5{,}100 random sets, as many as the evolutionary methods have individuals over all generations. MOEA-v1 denotes our implementation of the first version's operators.
 
@@ -122,7 +122,7 @@ Three results go against the evolutionary method. First, on Synthetic, where a f
 \small\input{generated/blue}
 \end{table*}
 \begin{figure*}[t]\centering\includegraphics[width=\textwidth]{fig_defence.pdf}
-\caption{Damage of the optimal attack under each lock. Shaded bars: gap between the best lock found and the proven lower bound.}\label{fig:defence}\end{figure*}
+\caption{Damage of the optimal attack under each lock. Filled squares: optimal on every workload. Open squares: best lock found, with a shaded bar down to the proven lower bound.}\label{fig:defence}\end{figure*}
 
 Every one of the 18 defense problems on JF17K and HotpotQA was solved to proven optimality within the limit of 300~s. Table~\ref{tab:blue} and Fig.~\ref{fig:defence} show three things.
 
@@ -134,14 +134,14 @@ Every one of the 18 defense problems on JF17K and HotpotQA was solved to proven 
 
 Synthetic is harder. All five cases with $B=5$ were certified, but only one of five with $B=10$ and none with $B=20$, where the mean interval is still 28.6 to 54.6. There we know a good lock but not whether it is the best.%%LONG%%
 
-\emph{Heuristic re-attacks mislead.} When the locked graph is attacked with the first version's operators instead, the coverage lock on Synthetic with $B=20$ appears to leave 37.2 queries; the true value is 62.2. A defense should therefore be reported with the optimal attack or with a proven bound.
+\emph{Heuristic re-attacks mislead.} When the locked graph is attacked with the first version's operators instead, the coverage lock on Synthetic with $B=20$ appears to leave 37.2 queries (the mean of three re-attacks on each workload); the true value is 62.2. A defense should therefore be reported with the optimal attack or with a proven bound.
 
 \subsection{Sensitivity}
 \begin{table}[t]
 \centering\caption{Exact attack on JF17K when one setting changes, means over three workloads. The default is $p_{\max}=3$, $K_{\max}=10$, $|Q|=1{,}000$. With $p_{\max}=1$ every query has one path, and pairs with a single connection are allowed.}\label{tab:sens}
 \footnotesize\setlength{\tabcolsep}{4pt}\input{generated/sensitivity}
 \end{table}
-Table~\ref{tab:sens} varies one setting at a time and times only the program for the largest attack. More fallback paths make the workload more robust: with ten paths instead of one the largest attack falls from 21.3 to 11.3 queries. A larger $K_{\max}$ helps the attacker almost linearly and narrows the lead over ratio-greedy. With 5{,}000 queries the attack disrupts more queries in number but a smaller share, and the program takes about 15~s.
+Table~\ref{tab:sens} varies one setting at a time and times only the program for the largest attack. More fallback paths make the workload more robust: with ten paths instead of one the largest attack falls from 21.3 to 11.3 queries. A larger $K_{\max}$ helps the attacker almost linearly, and from $K_{\max}=10$ to 50 the lead over ratio-greedy shrinks from 20\% to 3\%. With 5{,}000 queries the attack disrupts more queries in number but a smaller share, and the program takes about 15~s.
 
 \subsection{Does the model predict a real retriever?}
 \begin{table}[t]
@@ -160,7 +160,7 @@ For retrieval with indexed fallback paths, the structural attack problem can be 
 
 \appendix
 \section*{Formal results and reproduction}
-\texttt{lean/MoeaRedBlueProofs.lean} compiles with Lean 4.37.1 and no libraries. Sections~1--7 contain the 19 theorems of the first version. Sections~8--13 add 17: Proposition~\ref{prop:nonsub} and the counterexamples to the earlier claim; the cost properties for costs in any ordered commutative ring, since $c(e)$ is not an integer; the size condition for crossover; hypervolume monotonicity for whole fronts, for natural-number costs only; what a heuristic attack does and does not show about a defense; and Theorems~\ref{thm:hit} and~\ref{thm:pack} with the validity of cut~(b). Theorem~\ref{thm:anti} is \texttt{blueteam\_max\_f1\_antitone}. The README lists the commands that regenerate every table and figure. Tables are generated from the result files, not typed.
+\texttt{lean/MoeaRedBlueProofs.lean} compiles with Lean 4.37.1 and no libraries. Sections~1--7 contain the 19 theorems of the first version. Sections~8--13 add 17: submodularity for single paths; Proposition~\ref{prop:nonsub} and the counterexamples to the earlier claim; the cost properties for costs in any ordered commutative ring, since $c(e)$ is not an integer; the size condition for crossover; hypervolume monotonicity for whole fronts, for natural-number costs only; what a heuristic attack does and does not show about a defense; and Theorems~\ref{thm:hit} and~\ref{thm:pack} with the validity of cut~(b). Theorem~\ref{thm:anti} is \texttt{blueteam\_max\_f1\_antitone}. The README lists the commands that regenerate every table and figure. Tables are generated from the result files, not typed.
 
 \begin{thebibliography}{99}\footnotesize
 \bibitem{lewis2020rag} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Proc. NeurIPS}, vol. 33, 2020, pp. 9459--9474.

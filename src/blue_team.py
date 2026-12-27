@@ -20,7 +20,7 @@ from simulator import RetrievalSimulator
 
 
 def criticality_lock(sim: RetrievalSimulator, front, budget: int) -> frozenset:
-    """Paper Eq. (7): sum over front sets containing e of 1 + 2 f1 + f1 / f2, ties by coverage, then cost."""
+    """The first version's rule (its Eq. 7): sum over front sets containing e of 1 + 2 f1 + f1 / f2, ties by coverage, then cost."""
     w = np.zeros(sim.m)
     for S, count, f2 in front:
         f1 = count / sim.n_queries

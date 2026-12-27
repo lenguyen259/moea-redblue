@@ -14,8 +14,8 @@ TITLE = {"synthetic": "Synthetic", "jf17k": "JF17K", "hotpotqa": "HotpotQA"}
 QUERIES = {"synthetic": 400, "jf17k": 1000, "hotpotqa": 1000}
 STYLE = {"Exact": ("#222222", "s"), "MOEA-RedBlue": ("#C0392B", "o"), "MOEA-v1": ("#E08E45", "^"),
          "Ratio-Greedy": ("#2471A3", "D"), "Standard-NSGA-II": ("#6B6B6B", "v")}
-LOCK_LABEL = {"Optimal-Lock": "Optimal", "MOEA-Blue": "Criticality (MOEA)", "Coverage-Lock": "Coverage",
-              "Random-Active-Lock": "Random active", "Hub-Lock": "Hub"}        # names used in the paper's table
+LOCK_LABEL = {"Optimal-Lock": "Best lock found", "MOEA-Blue": "Criticality (MOEA)", "Coverage-Lock": "Coverage",
+              "Random-Active-Lock": "Random active", "Hub-Lock": "Hub"}        # names as in the paper
 LOCKS = {"Optimal-Lock": ("#222222", "s"), "MOEA-Blue": ("#C0392B", "o"), "Coverage-Lock": ("#2471A3", "D"),
          "Random-Active-Lock": ("#E08E45", "^"), "Hub-Lock": ("#6B6B6B", "v")}
 plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "legend.fontsize": 7.5,
@@ -72,6 +72,8 @@ def defence(out: Path):
             ax.plot(pos, y.residual_exact / n, color=c, marker=mk, ms=4, lw=0.9, label=LOCK_LABEL[m],
                     mfc="none" if m == "Optimal-Lock" else c)
             if m == "Optimal-Lock":
+                done = (y.optimal_lower_bound == y.residual_exact).to_numpy()
+                ax.plot(pos[done], y.residual_exact[done] / n, color=c, marker=mk, ms=4, ls="none", label="Certified optimal", zorder=5)
                 ax.vlines(pos, y.optimal_lower_bound / n, y.residual_exact / n, color=c, lw=2.5, alpha=0.35,
                           label="Gap to proven bound")
         ax.axhline(x.base.mean() / n, color="#222222", lw=0.8, ls=":", label="No defence")
