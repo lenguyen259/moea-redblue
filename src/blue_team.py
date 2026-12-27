@@ -38,11 +38,11 @@ def coverage_lock(sim: RetrievalSimulator, budget: int) -> frozenset:
 
 
 def random_lock(sim: RetrievalSimulator, budget: int, seed: int) -> frozenset:
-    return frozenset(int(e) for e in np.random.default_rng(seed).choice(sim.m, budget, replace=False))
+    return frozenset(int(e) for e in np.random.default_rng(seed).choice(sim.m, min(budget, sim.m), replace=False))
 
 
 def random_active_lock(sim: RetrievalSimulator, budget: int, seed: int) -> frozenset:
-    return frozenset(int(e) for e in np.random.default_rng(seed).choice(sim.active, budget, replace=False))
+    return frozenset(int(e) for e in np.random.default_rng(seed).choice(sim.active, min(budget, len(sim.active)), replace=False))
 
 
 @dataclass

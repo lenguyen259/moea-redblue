@@ -69,7 +69,7 @@ The evolutionary attacker is NSGA-II on fact sets, with population 100, 50 gener
 \item \emph{Complete}: pick a random query and, if it is not yet disrupted, add a cheapest set of unlocked facts that breaks all its surviving paths, dropping the least useful old facts if the set grows beyond $K_{\max}$. This is a gain that single-fact moves cannot see.
 \item \emph{Exchange}: drop a random fact (always when the set is full; otherwise half of the time, but not the only one), compute the exact gain of every candidate with sparse products, and add one of the ten best by gain$/c(e)^u$, where $u$ is 0 half of the time and uniform in $[0,1]$ otherwise.
 \end{itemize}
-Every method, including the baselines, is restricted to unlocked facts. The baselines are ratio-greedy, which adds the fact with the best number of newly disrupted queries per cost; completion-greedy, which adds a whole set of facts that finishes some query, best gain per cost first; hub-greedy, which takes the facts of highest mean degree; plain NSGA-II with uniform operators; and 5{,}100 random sets, as many as the evolutionary methods have individuals over all generations. MOEA-v1 denotes our implementation of the first version's operators.
+Every method, including the baselines, is restricted to unlocked facts. The baselines are ratio-greedy, which adds the fact with the best number of newly disrupted queries per cost, ties broken by surviving paths broken per cost; completion-greedy, which adds a whole set of facts that finishes some query, best gain per cost first; hub-greedy, which takes the facts of highest mean degree; plain NSGA-II with uniform operators; and 5{,}100 random sets, as many as the evolutionary methods have individuals over all generations. MOEA-v1 denotes our implementation of the first version's operators.
 
 \section{Certified Defense}
 Write $\mathrm{opt}(D)$ for the inner maximum of \eqref{eq:minmax}, counted in queries.
@@ -130,7 +130,7 @@ Every one of the 18 defense problems on JF17K and HotpotQA was solved to proven 
 
 \emph{There is a floor.} On JF17K and HotpotQA the best possible residual stops at 10 queries, which is $K_{\max}$. Many queries there hinge on one fact of their own, so while enough of them are unlocked an attacker with ten facts can disrupt ten of them, and a small lock can only remove the extra leverage of shared facts. Going lower takes far more locks (on JF17K seed~1 a coverage lock of 600 facts still leaves 10) or more redundant paths.
 
-\emph{Hub locks and random locks do not help.} On the real workloads the most connected facts, random facts, and even random facts on some path left the optimal attack unchanged in every case.
+\emph{Hub locks and random locks do little.} On the real workloads the most connected facts, random facts, and even random facts on some path left the optimal attack unchanged in every case. On Synthetic, hub locks change nothing and random ones lower it by at most about 6\% on average.
 
 Synthetic is harder. All five cases with $B=5$ were certified, but only one of five with $B=10$ and none with $B=20$, where the mean interval is still 28.6 to 54.6. With 30 minutes per case instead of 300~s, all five cases with $B=10$ were certified as well, after at most 25 minutes, and the locks from the short runs turned out to be optimal (69.2 queries on average). For $B=20$ we know a good lock but not whether it is the best.
 

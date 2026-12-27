@@ -168,3 +168,21 @@ def test_every_attacker_respects_small_budgets(k):
         for r in runs:
             assert all(1 <= len(S) <= k and S.isdisjoint(D) for S, _, _ in r.sets), r.method
             assert r.max_count <= top.count, r.method
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_attackers_and_locks_on_tiny_graphs(seed):
+    """Fewer facts than K_max, single-fact graphs, and budgets above the number of facts."""
+    w = small(seed, n_edges=1 + seed % 6, n_queries=3) if seed % 6 > 2 else Workload(
+        Hypergraph([(0, 1), (1, 2), (2, 3)][:1 + seed % 3], 4), [[(0,)], [(0,), (seed % 3,)]])
+    sim, model = RetrievalSimulator(w, 10), AttackModel(w, 10)
+    top = max(f1_by_definition(w, S) for S in all_attacks(sim.m, 10))
+    runs = [rt.MOEARedTeam(sim, pop=10, gens=5, seed=seed).run(), rt.paper_operators(sim, seed, pop=10, gens=5),
+            rt.standard_nsga2(sim, seed, pop=10, gens=5), rt.random_attack(sim, seed, budget=50),
+            rt.ratio_greedy(sim), rt.completion_greedy(sim), rt.hub_greedy(sim)]
+    assert model.max_f1().count == top and all(r.max_count <= top for r in runs)
+    everything = frozenset(range(sim.m))
+    assert rt.random_attack(sim, seed, everything).sets == []
+    for lock in (bt.random_lock, bt.random_active_lock):
+        assert lock(sim, 10, seed) <= everything
+    assert bt.optimal_lock(sim, model, 10).upper == 0

@@ -258,6 +258,9 @@ def hub_greedy(sim: RetrievalSimulator, locked=()) -> Result:
 def random_attack(sim: RetrievalSimulator, seed=0, locked=(), budget=5100) -> Result:
     t0, rng = time.perf_counter(), np.random.default_rng(seed)
     pool = np.setdiff1d(np.arange(sim.m), sorted(locked))
-    sets = [frozenset(int(e) for e in rng.choice(pool, int(rng.integers(1, sim.k_max + 1)), replace=False))
+    top = min(sim.k_max, len(pool))
+    if not top:
+        return _result("Random-Attack", sim, [], t0)
+    sets = [frozenset(int(e) for e in rng.choice(pool, int(rng.integers(1, top + 1)), replace=False))
             for _ in range(budget)]
     return _result("Random-Attack", sim, [(S, *f) for S, f in zip(sets, sim.evaluate(sets))], t0, evals=budget)
