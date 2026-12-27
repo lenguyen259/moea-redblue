@@ -30,7 +30,7 @@ Two properties make this setting hard. First, breaking one of two paths gains no
 \section{Related Work}
 \textbf{Poisoning retrieval and knowledge graphs.} Zhang et al.~\cite{zhang2019kge} poison knowledge graph embeddings by adding or deleting facts. Attacks on retrieval-augmented generation are discussed above; they change text or relations and measure answers of a language model. We study a purely structural question, which facts matter, and need no model queries.
 
-\textbf{Interdiction and fortification.} Choosing facts to lock against a best response is a fortification game. Leitner et al.~\cite{leitner2023fortification} solve binary fortification games with fortification cuts, and Tan{\i}nm{\i}\c{s} and Sinnl~\cite{taninmis2022submodular} give a branch-and-cut method when the follower's objective is submodular. Ours is not submodular in general, but it is monotone, which is all our cuts need. Blocking problems of this kind are often complete for the second level of the polynomial hierarchy when the underlying problem is NP-complete~\cite{grune2026blocking}, so no method can be expected to close every large instance.
+\textbf{Interdiction and fortification.} Choosing facts to lock against a best response is a fortification game. Leitner et al.~\cite{leitner2023fortification} solve binary fortification games with fortification cuts, and Tan{\i}nm{\i}\c{s} and Sinnl~\cite{taninmis2022submodular} give a branch-and-cut method when the follower's objective is submodular. Ours is not submodular in general, and our cuts do not require it. Blocking problems of this kind are often complete for the second level of the polynomial hierarchy when the underlying problem is NP-complete~\cite{grune2026blocking}, so no method can be expected to close every large instance.
 
 \textbf{Evolutionary search.} We build on NSGA-II~\cite{deb2002nsga2} and measure fronts by hypervolume~\cite{zitzler1999spea}. Wang et al.~\cite{wang2021memetic} use a memetic algorithm for a related selection problem, influential nodes in multiplex networks.
 
@@ -69,7 +69,7 @@ The evolutionary attacker is NSGA-II on fact sets, with population 100, 50 gener
 \item \emph{Complete}: pick a random query and, if it is not yet disrupted, add a cheapest set of unlocked facts that breaks all its surviving paths, dropping the least useful old facts if the set grows beyond $K_{\max}$. This is a gain that single-fact moves cannot see.
 \item \emph{Exchange}: drop a random fact (always when the set is full, otherwise half of the time, never the only one), compute the exact gain of every candidate with sparse products, and add one of the ten best by gain$/c(e)^u$, where $u$ is 0 half of the time and uniform in $[0,1]$ otherwise.
 \end{itemize}
-Every method, including the baselines, is restricted to unlocked facts. The baselines are ratio-greedy, which adds the fact with the best number of newly disrupted queries per cost; completion-greedy, which adds a whole set of facts that finishes some query, best gain per cost first; hub-greedy, which takes the facts of highest mean degree; plain NSGA-II with uniform operators; and 5{,}100 random sets, the number of evaluations of the evolutionary methods. MOEA-v1 denotes our implementation of the first version's operators.
+Every method, including the baselines, is restricted to unlocked facts. The baselines are ratio-greedy, which adds the fact with the best number of newly disrupted queries per cost; completion-greedy, which adds a whole set of facts that finishes some query, best gain per cost first; hub-greedy, which takes the facts of highest mean degree; plain NSGA-II with uniform operators; and 5{,}100 random sets, as many as the evolutionary methods have individuals over all generations. MOEA-v1 denotes our implementation of the first version's operators.
 
 \section{Certified Defense}
 Write $\mathrm{opt}(D)$ for the inner maximum of \eqref{eq:minmax}, counted in queries.
@@ -128,7 +128,7 @@ Every one of the 18 defense problems on JF17K and HotpotQA was solved to proven 
 
 \emph{The optimal lock beats the ranking rules at small budgets.} On JF17K with $B=5$ it leaves 10.6 disrupted queries on average, against 12.4 for the criticality rule and 13.6 for coverage. With $B=20$ the simple rules reach the optimum or nearly so. The criticality rule is a sensible ranking heuristic; it does not solve \eqref{eq:minmax}.
 
-\emph{There is a floor.} On JF17K and HotpotQA the best possible residual stops at 10 queries, which is $K_{\max}$. Many queries there hinge on one fact of their own, so an attacker with ten facts can always disrupt ten of them, and a small lock can only remove the extra leverage of shared facts. More redundancy, not more locks, would be needed to go lower.
+\emph{There is a floor.} On JF17K and HotpotQA the best possible residual stops at 10 queries, which is $K_{\max}$. Many queries there hinge on one fact of their own, so while enough of them are unlocked an attacker with ten facts can disrupt ten of them, and a small lock can only remove the extra leverage of shared facts. Going lower takes far more locks (on JF17K seed~1 a coverage lock of 600 facts still leaves 10) or more redundant paths.
 
 \emph{Hub locks and random locks do not help.} On the real workloads the most connected facts, random facts, and even random facts on some path left the optimal attack unchanged in every case.
 
@@ -138,7 +138,7 @@ Synthetic is harder. All five cases with $B=5$ were certified, but only one of f
 
 \subsection{Sensitivity}
 \begin{table}[t]
-\centering\caption{Exact attack on JF17K when one setting changes, means over three workloads. The default is $p_{\max}=3$, $K_{\max}=10$, $|Q|=1{,}000$. With $p_{\max}=1$ queries may have a single path.}\label{tab:sens}
+\centering\caption{Exact attack on JF17K when one setting changes, means over three workloads. The default is $p_{\max}=3$, $K_{\max}=10$, $|Q|=1{,}000$. With $p_{\max}=1$ every query has one path, and pairs with a single connection are allowed.}\label{tab:sens}
 \footnotesize\setlength{\tabcolsep}{4pt}\input{generated/sensitivity}
 \end{table}
 Table~\ref{tab:sens} varies one setting at a time and times only the program for the largest attack. More fallback paths make the workload more robust: with ten paths instead of one the largest attack falls from 21.3 to 11.3 queries. A larger $K_{\max}$ helps the attacker almost linearly and narrows the lead over ratio-greedy. With 5{,}000 queries the attack disrupts more queries in number but a smaller share, and the program takes about 15~s.

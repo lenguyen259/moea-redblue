@@ -20,7 +20,7 @@ pytest tests                           # about 15 s
 
 python3 src/experiments.py             # everything below, about an hour on 4 cores
 python3 src/tables.py                  # LaTeX tables from results/*.csv
-cd paper && pdflatex main && pdflatex main && cd ..
+cd paper && pdflatex main && pdflatex main && mv main.pdf MOEA_RedBlue_v2.pdf && cd ..
 
 lean lean/MoeaRedBlueProofs.lean       # Lean 4.37.1, no libraries
 ```
@@ -60,7 +60,7 @@ All 18 defense problems on JF17K and HotpotQA are certified optimal. On Syntheti
 
 - **Proven by the solver.** "Exact" means that HiGHS proved optimality with a zero relative gap. Every returned attack is evaluated again outside the solver. The guarantee is subject to the solver's numerical tolerances.
 - **Proven in Lean.** 36 theorems, plus helper lemmas, about the *model*: the first version's 19, unchanged, and 17 new ones, including the criterion that makes a lock optimal. Lean does not verify the Python code, which is tested against brute force on small instances.
-- **Not guaranteed.** The problems are NP-hard, so another graph may take too long; the program then returns bounds. The retriever's paths are fixed in advance, and the attacker is assumed to know them.
+- **Not guaranteed.** The problems are NP-hard, so another graph may take too long. Only the lock search has a time limit, after which it returns bounds; the attack programs run until they are solved unless a `time_limit` is passed to them. The retriever's paths are fixed in advance, and the attacker is assumed to know them.
 - **A pessimistic model.** A BM25 retriever on the same questions loses far fewer answers than the model predicts (see the paper).
 
 ## Changes from the first version

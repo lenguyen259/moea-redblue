@@ -121,7 +121,7 @@ def retriever_table() -> pd.DataFrame:
         a = model.max_f1(time_limit=120)
         rng = np.random.default_rng(k)
         sets = {"Exact": a.edges, "Random active facts": frozenset(int(e) for e in rng.choice(sim.active, k, replace=False)),
-                "Hub facts": rt.hub_greedy(sim).sets[-1][0] if rt.hub_greedy(sim).sets else frozenset()}
+                "Hub facts": bt.hub_lock(sim, k)}
         for name, S in sets.items():
             rows.append({"k_max": k, "attack": name, "model_disrupted_all": sim.f1_count(S), **check.compare(S, sim.disrupted(S))})
     return pd.DataFrame(rows)
