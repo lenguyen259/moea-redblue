@@ -251,7 +251,7 @@ def count_greedy(sim: RetrievalSimulator, locked=()) -> Result:
 
 
 def ratio_greedy(sim: RetrievalSimulator, locked=(), per_cost=True) -> Result:
-    """Each step adds the edge with the best newly-disrupted-queries / cost, ties by path coverage."""
+    """Each step adds the edge with the best newly-disrupted-queries / cost, ties by surviving paths broken / cost."""
     t0, S, archive = time.perf_counter(), frozenset(), []
     allowed = np.ones(sim.m, bool)
     allowed[sorted(locked)] = False

@@ -325,3 +325,10 @@ def test_defence_means_with_whole_numbers(tmp_path):
     (tmp_path / "blue_summary.csv").write_text(head + "residual_exact\nsynthetic,5,Random-Lock,190\n")
     (tmp_path / "blue_random.csv").write_text(head + "residual_exact\nsynthetic,5,Random-Lock,190\nsynthetic,5,Random-Lock,189\n")
     assert defence_means(tmp_path).residual_exact.tolist() == [189.5]
+
+
+def test_figures_skip_incomplete_results(tmp_path, capsys):
+    from figures import draw_all
+    (tmp_path / "red_runs.csv").write_text("dataset,seed\njf17k,1\n")
+    draw_all(tmp_path)
+    assert "red_runs.csv" in capsys.readouterr().out and not list(tmp_path.glob("*.pdf"))

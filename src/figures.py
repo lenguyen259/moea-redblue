@@ -96,7 +96,17 @@ def defence(out: Path):
     plt.close(fig)
 
 
+def missing(out: Path) -> list[str]:
+    """Result files that are absent or lack one of the three datasets; figures and tables need them all."""
+    names = ("red_runs", "red_fronts", "red_summary", "blue_summary", "blue_random")
+    return [f"{n}.csv" for n in names
+            if not (out / f"{n}.csv").exists() or not set(TITLE) <= set(pd.read_csv(out / f"{n}.csv").dataset)]
+
+
 def draw_all(out: Path):
+    if lack := missing(out):
+        print(f"No figures drawn: {', '.join(lack)} must hold all three datasets.")
+        return
     fronts(out)
     quality(out)
     defence(out)

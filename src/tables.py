@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from figures import defence_means
+from figures import defence_means, missing
 
 ROOT = Path(__file__).resolve().parent.parent
 R, OUT = ROOT / "results", ROOT / "paper" / "generated"
@@ -18,6 +18,8 @@ def table(name: str, header: list[str], rows: list[list[str]], align: str, top: 
 
 
 def main():
+    if lack := missing(R):
+        raise SystemExit(f"No tables written: {', '.join(lack)} must hold all three datasets.")
     OUT.mkdir(parents=True, exist_ok=True)
     macros = {}
 
