@@ -244,11 +244,38 @@ def save(df: pd.DataFrame, name: str, keys: list[str]):
     df.sort_values(keys, kind="stable").to_csv(path, index=False, float_format="%.10g")
 
 
+def decomposed_job(job) -> dict:
+    from decomposed import decomposed_lock
+    dataset, seed, budget, limit = job
+    _, _, model = setup(dataset, seed)
+    r = decomposed_lock(model, budget, time_limit=limit)
+    return {"dataset": dataset, "seed": seed, "budget": budget, "lower": r.lower, "upper": r.upper, "seconds": r.seconds}
+
+
+def aware_table(optima: int = 50) -> pd.DataFrame:
+    """Answers lost to attacks built from the retriever's own rankings, on it and on a second ranker."""
+    from retriever import BM25, RetrieverCheck, TfidfCosine, answer_attack, answer_greedy
+    w, rows = load_workload("hotpotqa"), []
+    checks = {"BM25": RetrieverCheck(w, ranker=BM25), "TF-IDF": RetrieverCheck(w, ranker=TfidfCosine)}
+    lost = lambda c, S: int((c.before["answer"] & ~c.supported(S)["answer"]).sum())
+    for k_max in (10, 20, 50):
+        model, rng = AttackModel(w, k_max), np.random.default_rng(k_max)
+        top = model.max_f1().count                          # the model's optima tie, so average over some
+        structural = [model.random_optimum(top, rng).edges for _ in range(optima)]
+        for (name, check), other in zip(checks.items(), reversed(list(checks.values()))):
+            S, best, bound = answer_attack(check, k_max)
+            G, greedy = answer_greedy(check, k_max)
+            rows.append({"k_max": k_max, "built_on": name, "answered_before": int(check.before["answer"].sum()),
+                         "structural_lost": float(np.mean([lost(check, S_) for S_ in structural])), "aware_lost": best, "aware_bound": bound,
+                         "greedy_lost": greedy, "aware_lost_on_other": lost(other, S), "greedy_lost_on_other": lost(other, G)})
+    return pd.DataFrame(rows)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", choices=[*DATASETS, "all"], default="all")
     ap.add_argument("--part", default="all",
-                    choices=["red", "blue", "blue-random", "reattack", "blue-long", "sensitivity", "floor", "retriever", "figures", "all"],
+                    choices=["red", "blue", "blue-random", "reattack", "blue-long", "blue-decomposed", "sensitivity", "floor", "retriever", "retriever-aware", "figures", "all"],
                     help="blue-long repeats the Synthetic B=10 cases with a fixed 1800 s each and is not part of all")
     ap.add_argument("--seeds", type=int, default=30, help="Red-Team runs per dataset")
     ap.add_argument("--blue-seeds", type=int, default=5, help="Blue-Team workloads per dataset")
@@ -257,7 +284,7 @@ def main():
     args = ap.parse_args()
     if min(args.seeds, args.blue_seeds, args.workers) < 1:
         ap.error("--seeds, --blue-seeds and --workers must be at least 1")
-    needs = {"blue-long": "synthetic", "sensitivity": "jf17k", "retriever": "hotpotqa",
+    needs = {"blue-long": "synthetic", "blue-decomposed": "synthetic hotpotqa", "retriever-aware": "hotpotqa", "sensitivity": "jf17k", "retriever": "hotpotqa",
              "floor": "jf17k hotpotqa"}.get(args.part, args.dataset).split()
     if args.dataset not in ("all", *needs):
         ap.error(f"--part {args.part} only exists for --dataset {' or '.join(needs)}")
@@ -297,6 +324,10 @@ def main():
             jobs = [("synthetic", s, 10, 1800.0) for s in range(1, args.blue_seeds + 1)]
             rows = [x for r in pool.imap(blue_job, jobs) for x in r if x["strategy"] == "Optimal-Lock"]
             pd.DataFrame(rows).to_csv(OUT / "blue_long.csv", index=False, float_format="%.10g")
+        if want("blue-decomposed") and names != ("jf17k",):
+            jobs = [(d, s, b, args.time_limit) for d in names if d != "jf17k"    # JF17K has larger components
+                    for s in range(1, (1 if d == "hotpotqa" else args.blue_seeds) + 1) for b in (5, 10, 20)]
+            save(pd.DataFrame(pool.map(decomposed_job, jobs, chunksize=1)), "blue_decomposed.csv", ["dataset", "budget", "seed"])
         if want("sensitivity") and "jf17k" in names:
             jobs = [(n, v, s) for n, vs in (("p_max", (1, 2, 3, 5, 10)), ("k_max", (5, 10, 20, 50)),
                                             ("n_queries", (1000, 5000))) for v in vs for s in (1, 2, 3)]
@@ -308,6 +339,8 @@ def main():
         save(floor_table(names), "floor.csv", ["dataset", "seed"])
     if want("retriever") and "hotpotqa" in names:
         retriever_table().to_csv(OUT / "retriever.csv", index=False)
+    if want("retriever-aware") and "hotpotqa" in names:
+        aware_table().to_csv(OUT / "retriever_aware.csv", index=False)
     if args.part in ("figures", "all"):
         from figures import draw_all
         draw_all(OUT)

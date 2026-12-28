@@ -9,6 +9,8 @@ import math
 from collections import Counter
 
 import numpy as np
+import scipy.sparse as sp
+from scipy.optimize import Bounds, LinearConstraint, milp
 
 from hypergraph import _norm, load_hotpotqa_raw
 
@@ -34,6 +36,94 @@ class BM25:
         return np.argsort(-score, kind="stable")
 
 
+class TfidfCosine:
+    """A second lexical ranker, to test whether attacks built against BM25 carry over to another one."""
+
+    def __init__(self, docs: list[str]):
+        counts = [Counter(d.split()) for d in docs]
+        df = Counter(w for c in counts for w in c)
+        self.n, self.idf = len(docs), {w: math.log((1 + len(docs)) / (1 + m)) + 1 for w, m in df.items()}
+        self.post: dict[str, list[tuple[int, float]]] = {}
+        for i, c in enumerate(counts):
+            vec = {w: (1 + math.log(tf)) * self.idf[w] for w, tf in c.items()}
+            size = math.sqrt(sum(v * v for v in vec.values())) or 1.0
+            for w, v in vec.items():
+                self.post.setdefault(w, []).append((i, v / size))
+
+    def rank(self, query: str) -> np.ndarray:
+        score = np.zeros(self.n)
+        for word in set(query.split()):
+            for i, v in self.post.get(word, ()):
+                score[i] += v * self.idf[word]
+        return np.argsort(-score, kind="stable")
+
+
+def answer_attack(check: "RetrieverCheck", k_max: int, time_limit: float = 300) -> tuple[frozenset, int, float]:
+    """Exact attack on the retriever itself: the paragraphs whose removal loses the most answers.
+
+    A question that succeeds before the attack is lost (z = 1) iff every answer paragraph a, at rank
+    r_a, is attacked (x_a = 1) or stays outside the top k, i.e. at most r_a - k attacked paragraphs
+    are ranked above it. Paragraphs at rank k + k_max or lower can never enter the top k.
+    Returns (attack, answers lost, proven upper bound).
+    """
+    k, pos = check.k, {}
+    var = lambda d: pos.setdefault(int(d), len(pos))
+    items, nq, M = [], 0, k + k_max
+    for top, good, ok in zip(check.ranked, check.good, check.before["answer"]):
+        if not ok:
+            continue
+        for r in np.flatnonzero(good[:k + k_max]):
+            items.append((nq, var(top[r]), [var(d) for d in top[:r]], int(r)))
+        nq += 1
+    nx = len(pos)
+    rows, cols, vals, hi = [], [], [], []
+    for i, (q, a, above, r) in enumerate(items):        # sum_above - M x_a + M z_q <= r - k + M
+        entries = [(j, 1.0) for j in above] + [(a, -float(M)), (nx + q, float(M))]
+        rows += [i] * len(entries)
+        cols += [c for c, _ in entries]
+        vals += [v for _, v in entries]
+        hi.append(r - k + M)
+    budget = len(hi)
+    rows += [budget] * nx
+    cols += range(nx)
+    vals += [1.0] * nx
+    hi.append(k_max)
+    A = sp.csr_matrix((vals, (rows, cols)), (len(hi), nx + nq))
+    res = milp(np.r_[np.zeros(nx), -np.ones(nq)], constraints=LinearConstraint(A, -np.inf, hi),
+               integrality=np.ones(nx + nq), bounds=Bounds(0, 1),
+               options={"time_limit": time_limit, "mip_rel_gap": 0.0})
+    if res.x is None:
+        raise RuntimeError(f"HiGHS returned no attack: {res.message}")
+    docs = np.empty(nx, int)
+    for d, i in pos.items():
+        docs[i] = d
+    S = frozenset(int(d) for d in docs[res.x[:nx] > 0.5])
+    lost = int((check.before["answer"] & ~check.supported(S)["answer"]).sum())   # re-check on the retriever
+    bound = lost if res.status == 0 else math.floor(-res.mip_dual_bound + 1e-6)
+    if res.status == 0 and lost != round(-res.fun):
+        raise RuntimeError(f"program says {-res.fun} answers are lost, the retriever says {lost}")
+    return S, lost, bound
+
+
+def answer_greedy(check: "RetrieverCheck", k_max: int) -> tuple[frozenset, int]:
+    """Baseline for answer_attack: repeatedly delete the paragraph that is the only answer paragraph
+    in the current top k of the most questions."""
+    S: set[int] = set()
+    for _ in range(k_max):
+        alive = check.supported(frozenset(S))["answer"] & check.before["answer"]
+        only = Counter()
+        for q in np.flatnonzero(alive):
+            keep = ~np.isin(check.ranked[q], sorted(S))
+            answers = check.ranked[q][keep][:check.k][check.good[q][keep][:check.k]]
+            if len(answers) == 1:
+                only[int(answers[0])] += 1
+        if not only:
+            break
+        S.add(max(only, key=lambda d: (only[d], -d)))
+    lost = int((check.before["answer"] & ~check.supported(frozenset(S))["answer"]).sum())
+    return frozenset(S), lost
+
+
 class RetrieverCheck:
     """Two criteria for "the top-k list still supports the question":
 
@@ -41,10 +131,10 @@ class RetrieverCheck:
     path:   it contains every paragraph of at least one indexed path, which is what the model asks for.
     """
 
-    def __init__(self, workload, top_k: int = 10, depth: int = 200):
+    def __init__(self, workload, top_k: int = 10, depth: int = 200, ranker=BM25):
         questions, paras, _ = load_hotpotqa_raw()
         text = [f" {_norm(t)} {_norm(x)} " for t, x in paras]
-        bm25, self.k = BM25(text), top_k
+        bm25, self.k = ranker(text), top_k
         self.ranked, self.good, self.ids = [], [], []
         for i, q in enumerate(questions):
             ans = _norm(q["answer"])

@@ -14,7 +14,7 @@ TITLE = {"synthetic": "Synthetic", "jf17k": "JF17K", "hotpotqa": "HotpotQA"}
 QUERIES = {"synthetic": 400, "jf17k": 1000, "hotpotqa": 1000}
 STYLE = {"Exact": ("#222222", "s"), "MOEA-RedBlue": ("#C0392B", "o"), "MOEA-v1": ("#E08E45", "^"),
          "Count-Greedy": ("#2471A3", "D"), "Standard-NSGA-II": ("#6B6B6B", "v")}
-LOCK_LABEL = {"Optimal-Lock": "Best lock found", "MOEA-Blue": "Criticality (MOEA)", "Coverage-Lock": "Coverage",
+LOCK_LABEL = {"Optimal-Lock": "Optimal lock", "MOEA-Blue": "Criticality (MOEA)", "Coverage-Lock": "Coverage",
               "Random-Active-Lock": "Random active", "Hub-Lock": "Hub"}        # names as in the paper
 LOCKS = {"Optimal-Lock": ("#222222", "s"), "MOEA-Blue": ("#C0392B", "o"), "Coverage-Lock": ("#2471A3", "D"),
          "Random-Active-Lock": ("#E08E45", "^"), "Hub-Lock": ("#6B6B6B", "v")}
@@ -66,6 +66,12 @@ def defence_means(out: Path) -> pd.DataFrame:
     drawn = drawn[drawn.index.isin(df.index)]           # the random-tie variant of coverage has no row there
     df["residual_exact"] = df.residual_exact.astype(float)      # whole numbers are read as integers
     df.loc[drawn.index, "residual_exact"] = drawn
+    if (out / "blue_decomposed.csv").exists():          # exact solutions replace the intervals of the general search
+        x = pd.read_csv(out / "blue_decomposed.csv").groupby(["dataset", "budget"])[["lower", "upper"]].mean()
+        for (dataset, budget), r in x.iterrows():
+            if (dataset, budget, "Optimal-Lock") in df.index:
+                key = (dataset, budget, "Optimal-Lock")
+                df.loc[key, ["residual_exact", "optimal_upper_bound", "optimal_lower_bound"]] = r.upper, r.upper, r.lower
     return df.reset_index()
 
 
@@ -83,9 +89,10 @@ def defence(out: Path):
                     mfc="none" if m == "Optimal-Lock" else c)
             if m == "Optimal-Lock":
                 done = (y.optimal_lower_bound == y.residual_exact).to_numpy()
-                ax.plot(pos[done], y.residual_exact[done] / n, color=c, marker=mk, ms=4, ls="none", label="Certified optimal", zorder=5)
-                ax.vlines(pos, y.optimal_lower_bound / n, y.residual_exact / n, color=c, lw=2.5, alpha=0.35,
-                          label="Gap to proven bound")
+                ax.plot(pos[done], y.residual_exact[done] / n, color=c, marker=mk, ms=4, ls="none", zorder=5)
+                if not done.all():
+                    ax.vlines(pos, y.optimal_lower_bound / n, y.residual_exact / n, color=c, lw=2.5, alpha=0.35,
+                              label="Gap to proven bound")
         ax.axhline(x.base.mean() / n, color="#222222", lw=0.8, ls=":", label="No defense")
         ax.set(title=TITLE[d], xlabel="Locked facts $B$", xticks=range(len(budgets)), xticklabels=budgets)
         ax.set_ylim(0, x.base.mean() / n * 1.08)
@@ -107,6 +114,10 @@ def problems(out: Path) -> list[str]:
         found = [f"blue_summary.csv and blue_random.csv cover different numbers of {d} workloads "
                  "(run --part blue and --part blue-random with the same --blue-seeds)"
                  for d in TITLE if {*fixed.unique()[d]} != {*drawn.unique()[d]}]
+        if (out / "blue_decomposed.csv").exists():
+            exact = pd.read_csv(out / "blue_decomposed.csv").groupby(["dataset", "budget"]).seed.nunique()
+            found += [f"blue_decomposed.csv and blue_summary.csv cover different numbers of {d} workloads"
+                      for (d, _), n in exact.items() if {n} != {*fixed.unique()[d]}]
     return found
 
 

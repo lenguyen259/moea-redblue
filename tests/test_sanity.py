@@ -357,3 +357,52 @@ def test_defence_table_refuses_files_with_different_workloads(tmp_path):
     d = pd.read_csv(tmp_path / "blue_random.csv")
     d[(d.dataset != "synthetic") | (d.seed == 1)].to_csv(tmp_path / "blue_random.csv", index=False)
     assert len(problems(tmp_path)) == 1 and "synthetic" in problems(tmp_path)[0]
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_decomposed_lock_matches_brute_force(seed):
+    from decomposed import components, decomposed_lock
+    rng = np.random.default_rng(seed)
+    edges, queries, base = [], [], 0
+    for _ in range(3):                                   # three groups of facts that share nothing
+        n = int(rng.integers(2, 5))
+        edges += [(base + i, base + i + 1) for i in range(n)]
+        for _ in range(int(rng.integers(1, 5))):
+            paths = [tuple(base + int(e) for e in rng.choice(n, rng.integers(1, min(n, 2) + 1), replace=False))
+                     for _ in range(rng.integers(1, 3))]
+            queries.append(paths)
+        base += n
+    w = Workload(Hypergraph(edges, base + 1), queries, "toy")
+    model = AttackModel(w, k_max=int(rng.integers(1, 4)))
+    facts = range(len(edges))
+    def best_attack(D):
+        free = [e for e in facts if e not in D]
+        return max(model.count(S) for r in range(model.k_max + 1) for S in itertools.combinations(free, r))
+    for budget in (0, 1, 3):
+        truth = min(best_attack(set(D)) for r in range(budget + 1) for D in itertools.combinations(facts, r))
+        r = decomposed_lock(model, budget)
+        assert r.lower == r.upper == truth and len(r.lock) <= budget
+    assert len(components(model)) >= 3
+
+
+def test_answer_attack_matches_brute_force():
+    from retriever import answer_attack, answer_greedy
+
+    class Toy:                                          # RetrieverCheck's fields on random rankings
+        def __init__(self, rng):
+            self.k = 2
+            self.ranked = [rng.permutation(7) for _ in range(6)]
+            self.good = [rng.random(7) < 0.35 for _ in range(6)]
+            self.before = self.supported()
+
+        def supported(self, S=frozenset()):
+            return {"answer": np.array([bool(g[~np.isin(r, sorted(S))][:self.k].any())
+                                        for r, g in zip(self.ranked, self.good)])}
+
+    for seed in range(40):
+        check = Toy(np.random.default_rng(seed))
+        lost = lambda S: int((check.before["answer"] & ~check.supported(frozenset(S))["answer"]).sum())
+        truth = max(lost(S) for r in range(4) for S in itertools.combinations(range(7), r))
+        S, best, bound = answer_attack(check, 3)
+        assert len(S) <= 3 and best == bound == truth == lost(S)
+        assert answer_greedy(check, 3)[1] <= truth

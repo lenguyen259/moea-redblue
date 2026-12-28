@@ -45,7 +45,7 @@ Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k 
 
 The first version's text leaves open how its "add" mutation picks a fact, so two readings are listed. The first version reported a lead over ratio-greedy on all three datasets. The stricter reading shows it on JF17K (22 of 30 runs), on HotpotQA in 25 of 30 runs but not on average, and on Synthetic in none; the other reading shows no lead on average anywhere. The workloads differ too, so neither reading is known to match the original code. The exact front takes 4 to 9 s on average, the evolutionary methods about 1 s, the greedy rules in the table less than 20 ms on average. Without greedy starts the evolutionary method is not the best heuristic: count-greedy beats it on HotpotQA, is at least as good on Synthetic and finds larger attacks on JF17K. MOEA+Greedy keeps every greedy solution, so its front is never worse than either greedy front, and it improved on their joint front in all 90 runs. Count-greedy, both-greedy, MOEA+Greedy, MOEA-v1-top and the ablation of the two new mutations were added after the first runs of the other methods had been seen. In the ablation, the gain of the new mutations on the two real datasets comes almost entirely from exchange, which combines exact single-fact gains with a choice among the ten best facts (the two effects were not separated); completing a whole query adds clearly to it only on Synthetic. Aware initialisation, duplicate demotion and crossover brought no benefit.
 
-**Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). The criticality rule is averaged over ten evolutionary runs per workload. Coverage locks the facts used by the most queries, ties broken by the number of paths and then by lower cost; on JF17K it owes much to that tie-break (14.0 instead of 10.2 at B=20 with random ties). An interval is a proven lower bound and the best lock found within 300 s.
+**Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). The criticality rule is averaged over ten evolutionary runs per workload. Coverage locks the facts used by the most queries, ties broken by the number of paths and then by lower cost; on JF17K it owes much to that tie-break (14.0 instead of 10.2 at B=20 with random ties). All values are proven optimal.
 
 | Data | B | No lock | Optimal lock | Criticality (MOEA) | Coverage |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -56,17 +56,21 @@ The first version's text leaves open how its "add" mutation picks a fact, so two
 | | 10 | 20 | **10** | 12.1 | 12 |
 | | 20 | 20 | **10** | 11.5 | 10 |
 | Synthetic | 5 | 178.4 | **95.0** | 113.2 | 112.6 |
-| | 10 | 178.4 | **64.6 to 69.2** | 89.5 | 83.8 |
-| | 20 | 178.4 | **28.6 to 54.6** | 63.5 | 62.2 |
+| | 10 | 178.4 | **69.2** | 89.5 | 83.8 |
+| | 20 | 178.4 | **46.8** | 63.5 | 62.2 |
 
-All 18 defense problems on JF17K and HotpotQA are certified optimal. On Synthetic, 6 of 15 are certified within 300 s. With 30 minutes per case (`--part blue-long`, `results/blue_long.csv`) all five with B=10 are, at the same 69.2 queries. The five with B=20 remain open, with the gap shown. Locking hub facts does not help on any dataset, because the queries here do not depend on hubs: the 20 most connected facts lie on no indexed path on Synthetic and JF17K, and about seven do on HotpotQA, each used by one question.
+All 33 defense problems are solved. The general search (`--part blue`) certifies the 18 on JF17K and HotpotQA within 300 s, but only 6 of 15 on Synthetic. Synthetic splits into 25 groups of queries that share no fact, and `--part blue-decomposed` uses that to solve all 15 in under 7 s each.
+
+**A real retriever.** The structural attack overestimates lost answers under BM25. An attack stated on the retriever itself (`--part retriever-aware`) loses 11 / 21 / 51 answers with 10 / 20 / 50 paragraphs (proven optimal) and keeps at least 90% of that on a TF-IDF ranker. It needs the gold answers, and a simple greedy rule does as well. No language model was run.
+
+Locking hub facts does not help on any dataset, because the queries here do not depend on hubs: the 20 most connected facts lie on no indexed path on Synthetic and JF17K, and about seven do on HotpotQA, each used by one question.
 
 ## What is and is not guaranteed
 
 - **Proven by the solver.** "Exact" means that HiGHS proved optimality with a zero relative gap. Every returned attack is evaluated again outside the solver. The guarantee is subject to the solver's numerical tolerances.
 - **Proven in Lean.** 36 theorems, plus helper lemmas, about the *model*: the first version's 19, unchanged from the proof file that accompanied it (which was not in this repository), and 17 new ones, including the criterion that makes a lock optimal. Lean does not verify the Python code, which is tested against brute force on small instances.
-- **Not guaranteed.** The problems are NP-hard, so another graph may take too long. Only the lock search has a time limit, after which it returns bounds; the attack programs run until they are solved unless a `time_limit` is passed to them. The retriever's paths are fixed in advance, and the attacker is assumed to know them.
-- **Lost evidence, not lost answers.** The model counts questions that lose every indexed reasoning path. With a BM25 retriever, far fewer questions fail than it predicts if one paragraph with the answer is enough (see the paper). Its agreement with "lost all complete paths" is mostly true by construction and is no validation.
+- **Not guaranteed.** The problems are NP-hard, so another graph may take too long. They are polynomial when the queries split into groups of bounded size and `K_max` is fixed; `src/decomposed.py` handles groups of up to 20 facts. Only the lock search has a time limit, after which it returns bounds; the attack programs run until they are solved unless a `time_limit` is passed to them. The retriever's paths are fixed in advance, and the attacker is assumed to know them.
+- **Lost evidence, not lost answers.** The model counts questions that lose every indexed reasoning path. With a BM25 retriever, far fewer questions fail than it predicts if one paragraph with the answer is enough; the retriever-based attack above is the answer to that, for retrievers only. Its agreement with "lost all complete paths" is mostly true by construction and is no validation.
 
 ## Changes from the first version
 
@@ -83,6 +87,7 @@ The repository used to contain a PDF, plots and two tables, but no code. The cod
 | `src/hypergraph.py` | Hypergraph, workloads and data loaders |
 | `src/simulator.py` | Objectives, hypervolume, coverage |
 | `src/exact.py` | Integer program for attacks and the full Pareto front |
+| `src/decomposed.py` | exact lock for workloads that split into small groups |
 | `src/red_team.py` | MOEA-RedBlue, the first version's operators, baselines |
 | `src/blue_team.py` | Optimal lock with bounds, heuristic locks |
 | `src/retriever.py` | BM25 check on HotpotQA |

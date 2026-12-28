@@ -18,7 +18,7 @@ def table(name: str, header: list[str], rows: list[list[str]], align: str, top: 
 
 
 def main():
-    found = problems(R) + [f"{n}.csv is missing" for n in ("datasets", "sensitivity", "retriever") if not (R / f"{n}.csv").exists()]
+    found = problems(R) + [f"{n}.csv is missing" for n in ("datasets", "sensitivity", "retriever", "retriever_aware") if not (R / f"{n}.csv").exists()]
     if found:
         raise SystemExit("No tables written: " + "; ".join(found))
     OUT.mkdir(parents=True, exist_ok=True)
@@ -92,6 +92,11 @@ def main():
           [[str(x.k_max), x.attack, fmt(x.answer_predicted), fmt(x.answer_lost), fmt(x.path_predicted), fmt(x.path_lost)]
            for x in t.itertuples()], "llrrrr",
           " & & \\multicolumn{2}{c}{Answer} & \\multicolumn{2}{c}{Path} \\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\n")
+    a = pd.read_csv(R / "retriever_aware.csv")
+    table("aware", ["$K_{\\max}$", "Built on", "Structural", "Optimal", "Greedy", "Optimal", "Greedy"],
+          [[str(x.k_max), x.built_on, fmt(x.structural_lost), str(x.aware_lost) + ("" if x.aware_lost == x.aware_bound else "$^\\ast$"),
+            str(x.greedy_lost), str(x.aware_lost_on_other), str(x.greedy_lost_on_other)] for x in a.itertuples()], "llrrrrr",
+          " & & \\multicolumn{3}{c}{Same ranker} & \\multicolumn{2}{c}{Other ranker} \\\\\n\\cmidrule(lr){3-5}\\cmidrule(lr){6-7}\n")
     for name, col in (("Checked", "checked"), ("AnswerBefore", "answer_before"), ("PathBefore", "path_before"),
                       ("Open", "path_undetermined")):
         macros["Retr" + name] = f"{t[col].iloc[0]:.0f}"
