@@ -1,4 +1,5 @@
 dataset,seed,queries_with_single_point_of_failure,indispensable_facts_of_distinct_queries
+hotpotqa,1,969,969
 jf17k,1,348,341
 jf17k,2,349,343
 jf17k,3,335,332
@@ -29,4 +30,3 @@ jf17k,27,314,310
 jf17k,28,375,369
 jf17k,29,331,325
 jf17k,30,332,326
-hotpotqa,1,969,969

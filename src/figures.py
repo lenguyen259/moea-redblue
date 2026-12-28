@@ -13,7 +13,7 @@ import pandas as pd
 TITLE = {"synthetic": "Synthetic", "jf17k": "JF17K", "hotpotqa": "HotpotQA"}
 QUERIES = {"synthetic": 400, "jf17k": 1000, "hotpotqa": 1000}
 STYLE = {"Exact": ("#222222", "s"), "MOEA-RedBlue": ("#C0392B", "o"), "MOEA-v1": ("#E08E45", "^"),
-         "Ratio-Greedy": ("#2471A3", "D"), "Standard-NSGA-II": ("#6B6B6B", "v")}
+         "Count-Greedy": ("#2471A3", "D"), "Standard-NSGA-II": ("#6B6B6B", "v")}
 LOCK_LABEL = {"Optimal-Lock": "Best lock found", "MOEA-Blue": "Criticality (MOEA)", "Coverage-Lock": "Coverage",
               "Random-Active-Lock": "Random active", "Hub-Lock": "Hub"}        # names as in the paper
 LOCKS = {"Optimal-Lock": ("#222222", "s"), "MOEA-Blue": ("#C0392B", "o"), "Coverage-Lock": ("#2471A3", "D"),
@@ -42,8 +42,8 @@ def fronts(out: Path):
 
 def quality(out: Path):
     df = pd.read_csv(out / "red_runs.csv")
-    names = ["MOEA-RedBlue", "MOEA-v1", "Ratio-Greedy", "Completion-Greedy", "Standard-NSGA-II", "Random-Attack"]
-    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.1), sharey=True, layout="constrained")
+    names = ["MOEA-RedBlue", "MOEA+Greedy", "MOEA-v1", "Count-Greedy", "Ratio-Greedy", "Both-Greedy", "Completion-Greedy", "Standard-NSGA-II", "Random-Attack"]
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.6), sharey=True, layout="constrained")
     for ax, d in zip(axes, TITLE):
         for i, m in enumerate(names):
             v = np.sort(100 * df[(df.dataset == d) & (df.method == m)].hv_ratio.to_numpy())
@@ -63,6 +63,7 @@ def defence_means(out: Path) -> pd.DataFrame:
     """blue_summary.csv, with the locks that depend on chance or ties averaged over all their draws."""
     df = pd.read_csv(out / "blue_summary.csv").set_index(["dataset", "budget", "strategy"])
     drawn = pd.read_csv(out / "blue_random.csv").groupby(["dataset", "budget", "strategy"]).residual_exact.mean()
+    drawn = drawn[drawn.index.isin(df.index)]           # the random-tie variant of coverage has no row there
     df.loc[drawn.index, "residual_exact"] = drawn
     return df.reset_index()
 

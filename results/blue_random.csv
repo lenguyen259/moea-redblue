@@ -1,4 +1,14 @@
 dataset,seed,budget,strategy,draw,residual_exact
+hotpotqa,1,5,"Coverage, random ties",0,17
+hotpotqa,1,5,"Coverage, random ties",1,15
+hotpotqa,1,5,"Coverage, random ties",2,15
+hotpotqa,1,5,"Coverage, random ties",3,17
+hotpotqa,1,5,"Coverage, random ties",4,15
+hotpotqa,1,5,"Coverage, random ties",5,16
+hotpotqa,1,5,"Coverage, random ties",6,15
+hotpotqa,1,5,"Coverage, random ties",7,15
+hotpotqa,1,5,"Coverage, random ties",8,16
+hotpotqa,1,5,"Coverage, random ties",9,17
 hotpotqa,1,5,Exact-front criticality,0,16
 hotpotqa,1,5,Exact-front criticality,1,15
 hotpotqa,1,5,Exact-front criticality,2,16
@@ -39,6 +49,16 @@ hotpotqa,1,5,Random-Lock,6,20
 hotpotqa,1,5,Random-Lock,7,20
 hotpotqa,1,5,Random-Lock,8,20
 hotpotqa,1,5,Random-Lock,9,20
+hotpotqa,1,10,"Coverage, random ties",0,12
+hotpotqa,1,10,"Coverage, random ties",1,12
+hotpotqa,1,10,"Coverage, random ties",2,10
+hotpotqa,1,10,"Coverage, random ties",3,12
+hotpotqa,1,10,"Coverage, random ties",4,12
+hotpotqa,1,10,"Coverage, random ties",5,12
+hotpotqa,1,10,"Coverage, random ties",6,11
+hotpotqa,1,10,"Coverage, random ties",7,11
+hotpotqa,1,10,"Coverage, random ties",8,12
+hotpotqa,1,10,"Coverage, random ties",9,12
 hotpotqa,1,10,Exact-front criticality,0,13
 hotpotqa,1,10,Exact-front criticality,1,14
 hotpotqa,1,10,Exact-front criticality,2,13
@@ -79,6 +99,16 @@ hotpotqa,1,10,Random-Lock,6,20
 hotpotqa,1,10,Random-Lock,7,20
 hotpotqa,1,10,Random-Lock,8,20
 hotpotqa,1,10,Random-Lock,9,20
+hotpotqa,1,20,"Coverage, random ties",0,10
+hotpotqa,1,20,"Coverage, random ties",1,10
+hotpotqa,1,20,"Coverage, random ties",2,10
+hotpotqa,1,20,"Coverage, random ties",3,10
+hotpotqa,1,20,"Coverage, random ties",4,10
+hotpotqa,1,20,"Coverage, random ties",5,10
+hotpotqa,1,20,"Coverage, random ties",6,10
+hotpotqa,1,20,"Coverage, random ties",7,10
+hotpotqa,1,20,"Coverage, random ties",8,10
+hotpotqa,1,20,"Coverage, random ties",9,10
 hotpotqa,1,20,Exact-front criticality,0,10
 hotpotqa,1,20,Exact-front criticality,1,10
 hotpotqa,1,20,Exact-front criticality,2,10
@@ -119,6 +149,56 @@ hotpotqa,1,20,Random-Lock,6,20
 hotpotqa,1,20,Random-Lock,7,20
 hotpotqa,1,20,Random-Lock,8,20
 hotpotqa,1,20,Random-Lock,9,20
+jf17k,1,5,"Coverage, random ties",0,15
+jf17k,1,5,"Coverage, random ties",1,15
+jf17k,1,5,"Coverage, random ties",2,15
+jf17k,1,5,"Coverage, random ties",3,14
+jf17k,1,5,"Coverage, random ties",4,15
+jf17k,1,5,"Coverage, random ties",5,15
+jf17k,1,5,"Coverage, random ties",6,15
+jf17k,1,5,"Coverage, random ties",7,15
+jf17k,1,5,"Coverage, random ties",8,15
+jf17k,1,5,"Coverage, random ties",9,15
+jf17k,2,5,"Coverage, random ties",0,16
+jf17k,2,5,"Coverage, random ties",1,16
+jf17k,2,5,"Coverage, random ties",2,16
+jf17k,2,5,"Coverage, random ties",3,16
+jf17k,2,5,"Coverage, random ties",4,16
+jf17k,2,5,"Coverage, random ties",5,16
+jf17k,2,5,"Coverage, random ties",6,16
+jf17k,2,5,"Coverage, random ties",7,16
+jf17k,2,5,"Coverage, random ties",8,16
+jf17k,2,5,"Coverage, random ties",9,16
+jf17k,3,5,"Coverage, random ties",0,14
+jf17k,3,5,"Coverage, random ties",1,14
+jf17k,3,5,"Coverage, random ties",2,14
+jf17k,3,5,"Coverage, random ties",3,14
+jf17k,3,5,"Coverage, random ties",4,14
+jf17k,3,5,"Coverage, random ties",5,14
+jf17k,3,5,"Coverage, random ties",6,14
+jf17k,3,5,"Coverage, random ties",7,14
+jf17k,3,5,"Coverage, random ties",8,14
+jf17k,3,5,"Coverage, random ties",9,14
+jf17k,4,5,"Coverage, random ties",0,14
+jf17k,4,5,"Coverage, random ties",1,14
+jf17k,4,5,"Coverage, random ties",2,13
+jf17k,4,5,"Coverage, random ties",3,13
+jf17k,4,5,"Coverage, random ties",4,13
+jf17k,4,5,"Coverage, random ties",5,14
+jf17k,4,5,"Coverage, random ties",6,13
+jf17k,4,5,"Coverage, random ties",7,13
+jf17k,4,5,"Coverage, random ties",8,13
+jf17k,4,5,"Coverage, random ties",9,13
+jf17k,5,5,"Coverage, random ties",0,13
+jf17k,5,5,"Coverage, random ties",1,13
+jf17k,5,5,"Coverage, random ties",2,13
+jf17k,5,5,"Coverage, random ties",3,13
+jf17k,5,5,"Coverage, random ties",4,13
+jf17k,5,5,"Coverage, random ties",5,13
+jf17k,5,5,"Coverage, random ties",6,14
+jf17k,5,5,"Coverage, random ties",7,13
+jf17k,5,5,"Coverage, random ties",8,13
+jf17k,5,5,"Coverage, random ties",9,13
 jf17k,1,5,Exact-front criticality,0,13
 jf17k,1,5,Exact-front criticality,1,13
 jf17k,1,5,Exact-front criticality,2,13
@@ -319,6 +399,56 @@ jf17k,5,5,Random-Lock,6,14
 jf17k,5,5,Random-Lock,7,14
 jf17k,5,5,Random-Lock,8,14
 jf17k,5,5,Random-Lock,9,14
+jf17k,1,10,"Coverage, random ties",0,15
+jf17k,1,10,"Coverage, random ties",1,15
+jf17k,1,10,"Coverage, random ties",2,15
+jf17k,1,10,"Coverage, random ties",3,14
+jf17k,1,10,"Coverage, random ties",4,15
+jf17k,1,10,"Coverage, random ties",5,15
+jf17k,1,10,"Coverage, random ties",6,15
+jf17k,1,10,"Coverage, random ties",7,15
+jf17k,1,10,"Coverage, random ties",8,15
+jf17k,1,10,"Coverage, random ties",9,15
+jf17k,2,10,"Coverage, random ties",0,16
+jf17k,2,10,"Coverage, random ties",1,16
+jf17k,2,10,"Coverage, random ties",2,16
+jf17k,2,10,"Coverage, random ties",3,16
+jf17k,2,10,"Coverage, random ties",4,16
+jf17k,2,10,"Coverage, random ties",5,16
+jf17k,2,10,"Coverage, random ties",6,16
+jf17k,2,10,"Coverage, random ties",7,16
+jf17k,2,10,"Coverage, random ties",8,16
+jf17k,2,10,"Coverage, random ties",9,16
+jf17k,3,10,"Coverage, random ties",0,14
+jf17k,3,10,"Coverage, random ties",1,14
+jf17k,3,10,"Coverage, random ties",2,14
+jf17k,3,10,"Coverage, random ties",3,14
+jf17k,3,10,"Coverage, random ties",4,14
+jf17k,3,10,"Coverage, random ties",5,14
+jf17k,3,10,"Coverage, random ties",6,14
+jf17k,3,10,"Coverage, random ties",7,14
+jf17k,3,10,"Coverage, random ties",8,14
+jf17k,3,10,"Coverage, random ties",9,14
+jf17k,4,10,"Coverage, random ties",0,13
+jf17k,4,10,"Coverage, random ties",1,13
+jf17k,4,10,"Coverage, random ties",2,13
+jf17k,4,10,"Coverage, random ties",3,13
+jf17k,4,10,"Coverage, random ties",4,13
+jf17k,4,10,"Coverage, random ties",5,13
+jf17k,4,10,"Coverage, random ties",6,13
+jf17k,4,10,"Coverage, random ties",7,13
+jf17k,4,10,"Coverage, random ties",8,13
+jf17k,4,10,"Coverage, random ties",9,13
+jf17k,5,10,"Coverage, random ties",0,13
+jf17k,5,10,"Coverage, random ties",1,13
+jf17k,5,10,"Coverage, random ties",2,13
+jf17k,5,10,"Coverage, random ties",3,13
+jf17k,5,10,"Coverage, random ties",4,13
+jf17k,5,10,"Coverage, random ties",5,13
+jf17k,5,10,"Coverage, random ties",6,13
+jf17k,5,10,"Coverage, random ties",7,13
+jf17k,5,10,"Coverage, random ties",8,13
+jf17k,5,10,"Coverage, random ties",9,13
 jf17k,1,10,Exact-front criticality,0,11
 jf17k,1,10,Exact-front criticality,1,11
 jf17k,1,10,Exact-front criticality,2,11
@@ -519,6 +649,56 @@ jf17k,5,10,Random-Lock,6,14
 jf17k,5,10,Random-Lock,7,14
 jf17k,5,10,Random-Lock,8,14
 jf17k,5,10,Random-Lock,9,14
+jf17k,1,20,"Coverage, random ties",0,15
+jf17k,1,20,"Coverage, random ties",1,15
+jf17k,1,20,"Coverage, random ties",2,15
+jf17k,1,20,"Coverage, random ties",3,14
+jf17k,1,20,"Coverage, random ties",4,15
+jf17k,1,20,"Coverage, random ties",5,15
+jf17k,1,20,"Coverage, random ties",6,15
+jf17k,1,20,"Coverage, random ties",7,15
+jf17k,1,20,"Coverage, random ties",8,15
+jf17k,1,20,"Coverage, random ties",9,14
+jf17k,2,20,"Coverage, random ties",0,16
+jf17k,2,20,"Coverage, random ties",1,16
+jf17k,2,20,"Coverage, random ties",2,16
+jf17k,2,20,"Coverage, random ties",3,16
+jf17k,2,20,"Coverage, random ties",4,16
+jf17k,2,20,"Coverage, random ties",5,16
+jf17k,2,20,"Coverage, random ties",6,16
+jf17k,2,20,"Coverage, random ties",7,16
+jf17k,2,20,"Coverage, random ties",8,16
+jf17k,2,20,"Coverage, random ties",9,16
+jf17k,3,20,"Coverage, random ties",0,13
+jf17k,3,20,"Coverage, random ties",1,14
+jf17k,3,20,"Coverage, random ties",2,13
+jf17k,3,20,"Coverage, random ties",3,13
+jf17k,3,20,"Coverage, random ties",4,13
+jf17k,3,20,"Coverage, random ties",5,14
+jf17k,3,20,"Coverage, random ties",6,14
+jf17k,3,20,"Coverage, random ties",7,14
+jf17k,3,20,"Coverage, random ties",8,14
+jf17k,3,20,"Coverage, random ties",9,14
+jf17k,4,20,"Coverage, random ties",0,13
+jf17k,4,20,"Coverage, random ties",1,13
+jf17k,4,20,"Coverage, random ties",2,13
+jf17k,4,20,"Coverage, random ties",3,13
+jf17k,4,20,"Coverage, random ties",4,13
+jf17k,4,20,"Coverage, random ties",5,13
+jf17k,4,20,"Coverage, random ties",6,13
+jf17k,4,20,"Coverage, random ties",7,12
+jf17k,4,20,"Coverage, random ties",8,12
+jf17k,4,20,"Coverage, random ties",9,13
+jf17k,5,20,"Coverage, random ties",0,13
+jf17k,5,20,"Coverage, random ties",1,13
+jf17k,5,20,"Coverage, random ties",2,13
+jf17k,5,20,"Coverage, random ties",3,13
+jf17k,5,20,"Coverage, random ties",4,12
+jf17k,5,20,"Coverage, random ties",5,13
+jf17k,5,20,"Coverage, random ties",6,13
+jf17k,5,20,"Coverage, random ties",7,13
+jf17k,5,20,"Coverage, random ties",8,13
+jf17k,5,20,"Coverage, random ties",9,12
 jf17k,1,20,Exact-front criticality,0,10
 jf17k,1,20,Exact-front criticality,1,10
 jf17k,1,20,Exact-front criticality,2,10
@@ -719,6 +899,56 @@ jf17k,5,20,Random-Lock,6,14
 jf17k,5,20,Random-Lock,7,14
 jf17k,5,20,Random-Lock,8,14
 jf17k,5,20,Random-Lock,9,14
+synthetic,1,5,"Coverage, random ties",0,119
+synthetic,1,5,"Coverage, random ties",1,119
+synthetic,1,5,"Coverage, random ties",2,119
+synthetic,1,5,"Coverage, random ties",3,119
+synthetic,1,5,"Coverage, random ties",4,119
+synthetic,1,5,"Coverage, random ties",5,119
+synthetic,1,5,"Coverage, random ties",6,119
+synthetic,1,5,"Coverage, random ties",7,119
+synthetic,1,5,"Coverage, random ties",8,119
+synthetic,1,5,"Coverage, random ties",9,119
+synthetic,2,5,"Coverage, random ties",0,112
+synthetic,2,5,"Coverage, random ties",1,112
+synthetic,2,5,"Coverage, random ties",2,112
+synthetic,2,5,"Coverage, random ties",3,112
+synthetic,2,5,"Coverage, random ties",4,112
+synthetic,2,5,"Coverage, random ties",5,112
+synthetic,2,5,"Coverage, random ties",6,112
+synthetic,2,5,"Coverage, random ties",7,112
+synthetic,2,5,"Coverage, random ties",8,112
+synthetic,2,5,"Coverage, random ties",9,112
+synthetic,3,5,"Coverage, random ties",0,117
+synthetic,3,5,"Coverage, random ties",1,117
+synthetic,3,5,"Coverage, random ties",2,117
+synthetic,3,5,"Coverage, random ties",3,117
+synthetic,3,5,"Coverage, random ties",4,117
+synthetic,3,5,"Coverage, random ties",5,117
+synthetic,3,5,"Coverage, random ties",6,117
+synthetic,3,5,"Coverage, random ties",7,117
+synthetic,3,5,"Coverage, random ties",8,117
+synthetic,3,5,"Coverage, random ties",9,117
+synthetic,4,5,"Coverage, random ties",0,87
+synthetic,4,5,"Coverage, random ties",1,87
+synthetic,4,5,"Coverage, random ties",2,87
+synthetic,4,5,"Coverage, random ties",3,87
+synthetic,4,5,"Coverage, random ties",4,100
+synthetic,4,5,"Coverage, random ties",5,87
+synthetic,4,5,"Coverage, random ties",6,100
+synthetic,4,5,"Coverage, random ties",7,87
+synthetic,4,5,"Coverage, random ties",8,87
+synthetic,4,5,"Coverage, random ties",9,100
+synthetic,5,5,"Coverage, random ties",0,115
+synthetic,5,5,"Coverage, random ties",1,115
+synthetic,5,5,"Coverage, random ties",2,115
+synthetic,5,5,"Coverage, random ties",3,115
+synthetic,5,5,"Coverage, random ties",4,115
+synthetic,5,5,"Coverage, random ties",5,115
+synthetic,5,5,"Coverage, random ties",6,115
+synthetic,5,5,"Coverage, random ties",7,115
+synthetic,5,5,"Coverage, random ties",8,115
+synthetic,5,5,"Coverage, random ties",9,115
 synthetic,1,5,Exact-front criticality,0,119
 synthetic,1,5,Exact-front criticality,1,119
 synthetic,1,5,Exact-front criticality,2,119
@@ -919,6 +1149,56 @@ synthetic,5,5,Random-Lock,6,168
 synthetic,5,5,Random-Lock,7,168
 synthetic,5,5,Random-Lock,8,168
 synthetic,5,5,Random-Lock,9,168
+synthetic,1,10,"Coverage, random ties",0,94
+synthetic,1,10,"Coverage, random ties",1,94
+synthetic,1,10,"Coverage, random ties",2,94
+synthetic,1,10,"Coverage, random ties",3,94
+synthetic,1,10,"Coverage, random ties",4,94
+synthetic,1,10,"Coverage, random ties",5,94
+synthetic,1,10,"Coverage, random ties",6,94
+synthetic,1,10,"Coverage, random ties",7,94
+synthetic,1,10,"Coverage, random ties",8,94
+synthetic,1,10,"Coverage, random ties",9,94
+synthetic,2,10,"Coverage, random ties",0,84
+synthetic,2,10,"Coverage, random ties",1,84
+synthetic,2,10,"Coverage, random ties",2,84
+synthetic,2,10,"Coverage, random ties",3,84
+synthetic,2,10,"Coverage, random ties",4,84
+synthetic,2,10,"Coverage, random ties",5,84
+synthetic,2,10,"Coverage, random ties",6,84
+synthetic,2,10,"Coverage, random ties",7,84
+synthetic,2,10,"Coverage, random ties",8,84
+synthetic,2,10,"Coverage, random ties",9,84
+synthetic,3,10,"Coverage, random ties",0,78
+synthetic,3,10,"Coverage, random ties",1,78
+synthetic,3,10,"Coverage, random ties",2,78
+synthetic,3,10,"Coverage, random ties",3,78
+synthetic,3,10,"Coverage, random ties",4,78
+synthetic,3,10,"Coverage, random ties",5,78
+synthetic,3,10,"Coverage, random ties",6,78
+synthetic,3,10,"Coverage, random ties",7,78
+synthetic,3,10,"Coverage, random ties",8,78
+synthetic,3,10,"Coverage, random ties",9,78
+synthetic,4,10,"Coverage, random ties",0,80
+synthetic,4,10,"Coverage, random ties",1,80
+synthetic,4,10,"Coverage, random ties",2,80
+synthetic,4,10,"Coverage, random ties",3,80
+synthetic,4,10,"Coverage, random ties",4,80
+synthetic,4,10,"Coverage, random ties",5,80
+synthetic,4,10,"Coverage, random ties",6,80
+synthetic,4,10,"Coverage, random ties",7,80
+synthetic,4,10,"Coverage, random ties",8,80
+synthetic,4,10,"Coverage, random ties",9,80
+synthetic,5,10,"Coverage, random ties",0,83
+synthetic,5,10,"Coverage, random ties",1,83
+synthetic,5,10,"Coverage, random ties",2,83
+synthetic,5,10,"Coverage, random ties",3,83
+synthetic,5,10,"Coverage, random ties",4,83
+synthetic,5,10,"Coverage, random ties",5,83
+synthetic,5,10,"Coverage, random ties",6,83
+synthetic,5,10,"Coverage, random ties",7,83
+synthetic,5,10,"Coverage, random ties",8,83
+synthetic,5,10,"Coverage, random ties",9,83
 synthetic,1,10,Exact-front criticality,0,99
 synthetic,1,10,Exact-front criticality,1,99
 synthetic,1,10,Exact-front criticality,2,99
@@ -1119,6 +1399,56 @@ synthetic,5,10,Random-Lock,6,168
 synthetic,5,10,Random-Lock,7,168
 synthetic,5,10,Random-Lock,8,168
 synthetic,5,10,Random-Lock,9,168
+synthetic,1,20,"Coverage, random ties",0,72
+synthetic,1,20,"Coverage, random ties",1,72
+synthetic,1,20,"Coverage, random ties",2,72
+synthetic,1,20,"Coverage, random ties",3,72
+synthetic,1,20,"Coverage, random ties",4,72
+synthetic,1,20,"Coverage, random ties",5,72
+synthetic,1,20,"Coverage, random ties",6,72
+synthetic,1,20,"Coverage, random ties",7,72
+synthetic,1,20,"Coverage, random ties",8,72
+synthetic,1,20,"Coverage, random ties",9,72
+synthetic,2,20,"Coverage, random ties",0,66
+synthetic,2,20,"Coverage, random ties",1,66
+synthetic,2,20,"Coverage, random ties",2,66
+synthetic,2,20,"Coverage, random ties",3,66
+synthetic,2,20,"Coverage, random ties",4,66
+synthetic,2,20,"Coverage, random ties",5,66
+synthetic,2,20,"Coverage, random ties",6,66
+synthetic,2,20,"Coverage, random ties",7,66
+synthetic,2,20,"Coverage, random ties",8,66
+synthetic,2,20,"Coverage, random ties",9,66
+synthetic,3,20,"Coverage, random ties",0,57
+synthetic,3,20,"Coverage, random ties",1,59
+synthetic,3,20,"Coverage, random ties",2,59
+synthetic,3,20,"Coverage, random ties",3,59
+synthetic,3,20,"Coverage, random ties",4,59
+synthetic,3,20,"Coverage, random ties",5,59
+synthetic,3,20,"Coverage, random ties",6,59
+synthetic,3,20,"Coverage, random ties",7,59
+synthetic,3,20,"Coverage, random ties",8,59
+synthetic,3,20,"Coverage, random ties",9,57
+synthetic,4,20,"Coverage, random ties",0,55
+synthetic,4,20,"Coverage, random ties",1,55
+synthetic,4,20,"Coverage, random ties",2,55
+synthetic,4,20,"Coverage, random ties",3,55
+synthetic,4,20,"Coverage, random ties",4,55
+synthetic,4,20,"Coverage, random ties",5,55
+synthetic,4,20,"Coverage, random ties",6,55
+synthetic,4,20,"Coverage, random ties",7,55
+synthetic,4,20,"Coverage, random ties",8,55
+synthetic,4,20,"Coverage, random ties",9,55
+synthetic,5,20,"Coverage, random ties",0,61
+synthetic,5,20,"Coverage, random ties",1,61
+synthetic,5,20,"Coverage, random ties",2,61
+synthetic,5,20,"Coverage, random ties",3,61
+synthetic,5,20,"Coverage, random ties",4,61
+synthetic,5,20,"Coverage, random ties",5,61
+synthetic,5,20,"Coverage, random ties",6,61
+synthetic,5,20,"Coverage, random ties",7,61
+synthetic,5,20,"Coverage, random ties",8,61
+synthetic,5,20,"Coverage, random ties",9,61
 synthetic,1,20,Exact-front criticality,0,72
 synthetic,1,20,Exact-front criticality,1,72
 synthetic,1,20,Exact-front criticality,2,72

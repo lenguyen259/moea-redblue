@@ -76,11 +76,12 @@ class MOEARedTeam:
     """
 
     def __init__(self, sim: RetrievalSimulator, pop=100, gens=50, pc=0.85, pm=0.65, locked=(), seed=0,
-                 aware_init=True, structural=True, demote=True, completion=True, name="MOEA-RedBlue"):
+                 aware_init=True, structural=True, demote=True, completion=True, start=(), name="MOEA-RedBlue"):
         self.sim, self.pop, self.gens, self.pc, self.pm = sim, pop, gens, pc, pm
         self.rng, self.K, self.name = np.random.default_rng(seed), sim.k_max, name
         self.aware_init, self.structural = aware_init, structural
         self.demote, self.completion = demote, completion
+        self.start = [frozenset(S) for S in start][:pop]    # sets that join the first population
         self.locked = frozenset(int(e) for e in locked)
         self.free = np.setdiff1d(np.arange(sim.m), sorted(self.locked))
         self.active = np.setdiff1d(sim.active, sorted(self.locked))
@@ -179,6 +180,8 @@ class MOEARedTeam:
     def run(self) -> Result:
         t0, sim, rng = time.perf_counter(), self.sim, self.rng
         P = [self._random_set(self.aware_init and i < self.pop // 2) for i in range(self.pop)]
+        if self.start:
+            P[-len(self.start):] = self.start
         F = sim.evaluate(P)
         curve = [sim.hypervolume(F)]
         rank = fast_ranks(F)
@@ -214,7 +217,28 @@ def paper_operators(sim, seed=0, locked=(), **kw) -> Result:
     return MOEARedTeam(sim, seed=seed, locked=locked, completion=False, name="MOEA-v1", **kw).run()
 
 
-def ratio_greedy(sim: RetrievalSimulator, locked=()) -> Result:
+def greedy_seeded(sim, seed=0, locked=(), **kw) -> Result:
+    """MOEA-RedBlue whose first population contains the joint front of count-greedy and ratio-greedy."""
+    t0 = time.perf_counter()
+    start = [S for S, _, _ in best_of_greedy(sim, locked).sets]
+    r = MOEARedTeam(sim, seed=seed, locked=locked, start=start, name="MOEA+Greedy", **kw).run()
+    r.seconds = time.perf_counter() - t0
+    return r
+
+
+def best_of_greedy(sim: RetrievalSimulator, locked=()) -> Result:
+    """The joint front of count-greedy and ratio-greedy."""
+    t0 = time.perf_counter()
+    archive = [x for g in (count_greedy, ratio_greedy) for x in g(sim, locked).sets]
+    return _result("Both-Greedy", sim, archive, t0)
+
+
+def count_greedy(sim: RetrievalSimulator, locked=()) -> Result:
+    """Each step adds the edge that disrupts most new queries, ties by surviving paths broken / cost."""
+    return ratio_greedy(sim, locked, per_cost=False)
+
+
+def ratio_greedy(sim: RetrievalSimulator, locked=(), per_cost=True) -> Result:
     """Each step adds the edge with the best newly-disrupted-queries / cost, ties by path coverage."""
     t0, S, archive = time.perf_counter(), frozenset(), []
     allowed = np.ones(sim.m, bool)
@@ -225,9 +249,9 @@ def ratio_greedy(sim: RetrievalSimulator, locked=()) -> Result:
         if not ok.any():
             break
         idx = np.flatnonzero(ok)
-        S = S | {int(idx[np.lexsort((-cover[idx] / sim.cost[idx], -gain[idx] / sim.cost[idx]))[0]])}
+        S = S | {int(idx[np.lexsort((-cover[idx] / sim.cost[idx], -gain[idx] / (sim.cost[idx] if per_cost else 1)))[0]])}
         archive.append((S, sim.f1_count(S), sim.f2(S)))
-    return _result("Ratio-Greedy", sim, archive, t0)
+    return _result("Ratio-Greedy" if per_cost else "Count-Greedy", sim, archive, t0)
 
 
 def completion_greedy(sim: RetrievalSimulator, locked=()) -> Result:

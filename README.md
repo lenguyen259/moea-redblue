@@ -26,7 +26,7 @@ cd paper && pdflatex main && pdflatex main && mv main.pdf MOEA_RedBlue_v2.pdf &&
 lean lean/MoeaRedBlueProofs.lean       # Lean 4.37.1, no libraries
 ```
 
-Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k --part red --seeds 5`. This replaces the rows of that dataset in the matching files in `results/`.
+Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k --part red --seeds 5`. This replaces the rows of that dataset in the files that the part writes in `results/`, and leaves the other files as they are.
 
 ## Results
 
@@ -35,13 +35,16 @@ Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k 
 | Method | Synthetic HV / max | JF17K HV / max | HotpotQA HV / max |
 | :--- | :---: | :---: | :---: |
 | Exact (proven on all 61 workloads) | 100% / 179.3 | 100% / 15.7 | 100% / 20.0 |
-| **MOEA-RedBlue** | 96.6% / 172.1 | **96.7% / 14.9** | **90.7% / 17.1** |
+| MOEA-RedBlue | 96.6% / 172.1 | 96.7% / 14.9 | 90.7% / 17.1 |
+| **MOEA+Greedy** (same, started from the greedy solutions) | **99.6% / 178.4** | **98.3% / 15.2** | **100.0% / 20.0** |
 | First version's operators | 81.1% / 140.7 | 77.7% / 11.5 | 69.2% / 12.5 |
-| Ratio-Greedy | **98.9% / 177.7** | 84.9% / 12.5 | 81.7% / 15.0 |
+| Count-Greedy (most newly disrupted queries) | 98.9% / 177.7 | 93.1% / 15.2 | 95.9% / 20.0 |
+| Ratio-Greedy (the same per unit of cost) | 98.9% / 177.7 | 84.9% / 12.5 | 81.7% / 15.0 |
+| Both-Greedy (joint front of the two) | 98.9% / 177.7 | 96.7% / 15.2 | 97.8% / 20.0 |
 
-The exact front takes 5 to 10 s on average, MOEA-RedBlue about 1 s. On Synthetic, ratio-greedy is at least as good as the evolutionary method. At `K_max = 50` on JF17K the lead of MOEA-RedBlue over ratio-greedy is gone. Aware initialisation, duplicate demotion and crossover brought no benefit in the ablation.
+HotpotQA's 100.0% is rounded: the mean is 99.998%. The exact front takes 4 to 9 s on average, the evolutionary methods about 1 s, greedy at most 20 ms. Without greedy starts the evolutionary method is not the best heuristic: count-greedy beats it on HotpotQA, is at least as good on Synthetic and finds larger attacks on JF17K. MOEA+Greedy keeps every greedy solution, so it is never worse than either greedy rule, and it improved on their joint front in all 90 runs. Count-greedy, both-greedy and MOEA+Greedy were added after the first runs of the other methods had been seen. Aware initialisation, duplicate demotion and crossover brought no benefit in the ablation.
 
-**Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). The criticality rule is averaged over ten evolutionary runs per workload. Coverage locks the facts used by the most queries, ties broken by the number of paths and then by lower cost. An interval is a proven lower bound and the best lock found within 300 s.
+**Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). The criticality rule is averaged over ten evolutionary runs per workload. Coverage locks the facts used by the most queries, ties broken by the number of paths and then by lower cost; on JF17K it owes much to that tie-break (14.0 instead of 10.2 at B=20 with random ties). An interval is a proven lower bound and the best lock found within 300 s.
 
 | Data | B | No lock | Optimal lock | Criticality (MOEA) | Coverage |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -62,7 +65,7 @@ All 18 defense problems on JF17K and HotpotQA are certified optimal. On Syntheti
 - **Proven by the solver.** "Exact" means that HiGHS proved optimality with a zero relative gap. Every returned attack is evaluated again outside the solver. The guarantee is subject to the solver's numerical tolerances.
 - **Proven in Lean.** 36 theorems, plus helper lemmas, about the *model*: the first version's 19, unchanged, and 17 new ones, including the criterion that makes a lock optimal. Lean does not verify the Python code, which is tested against brute force on small instances.
 - **Not guaranteed.** The problems are NP-hard, so another graph may take too long. Only the lock search has a time limit, after which it returns bounds; the attack programs run until they are solved unless a `time_limit` is passed to them. The retriever's paths are fixed in advance, and the attacker is assumed to know them.
-- **Lost evidence, not lost answers.** With a BM25 retriever the model predicts well which questions lose every complete reasoning path. If one paragraph with the answer is enough, far fewer questions fail than it predicts (see the paper).
+- **Lost evidence, not lost answers.** The model counts questions that lose every indexed reasoning path. With a BM25 retriever, far fewer questions fail than it predicts if one paragraph with the answer is enough (see the paper). Its agreement with "lost all complete paths" is mostly true by construction and is no validation.
 
 ## Changes from the first version
 

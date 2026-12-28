@@ -28,6 +28,7 @@ OUT = Path(__file__).resolve().parent.parent / "results"
 DATASETS = ("synthetic", "jf17k", "hotpotqa")
 STOCHASTIC = {
     "MOEA-RedBlue": lambda sim, s: rt.MOEARedTeam(sim, seed=s).run(),
+    "MOEA+Greedy": rt.greedy_seeded,
     "MOEA-v1": rt.paper_operators,
     "Standard-NSGA-II": rt.standard_nsga2,
     "Random-Attack": rt.random_attack,
@@ -35,7 +36,8 @@ STOCHASTIC = {
     "no-duplicate-demotion": lambda sim, s: rt.MOEARedTeam(sim, seed=s, demote=False, name="no-duplicate-demotion").run(),
     "no-crossover": lambda sim, s: rt.MOEARedTeam(sim, seed=s, pc=0.0, name="no-crossover").run(),
 }
-GREEDY = {"Ratio-Greedy": rt.ratio_greedy, "Completion-Greedy": rt.completion_greedy, "Hub-Greedy": rt.hub_greedy}
+GREEDY = {"Count-Greedy": rt.count_greedy, "Ratio-Greedy": rt.ratio_greedy, "Both-Greedy": rt.best_of_greedy,
+          "Completion-Greedy": rt.completion_greedy, "Hub-Greedy": rt.hub_greedy}
 
 
 def setup(dataset: str, seed: int, k_max: int = 10, **kw):
@@ -122,6 +124,7 @@ def random_lock_job(job) -> list[dict]:
     exact_front = tied_front(sim, model, model.pareto_front()[0], np.random.default_rng(s))
     for b in (5, 10, 20):
         for name, D in (("MOEA-Blue", bt.criticality_lock(sim, front, b)), ("Random-Lock", bt.random_lock(sim, b, s)),
+                        ("Coverage, random ties", bt.coverage_lock(sim, b, np.random.default_rng(s))),
                         ("Exact-front criticality", bt.criticality_lock(sim, exact_front, b)),
                         ("Random-Active-Lock", bt.random_active_lock(sim, b, s))):
             rows.append({"dataset": dataset, "seed": seed, "budget": b, "strategy": name, "draw": draw,
@@ -141,14 +144,16 @@ def sensitivity_job(job) -> dict:
         kw["min_paths"] = 1
     w, sim, model = setup("jf17k", seed, k, **kw)
     a = model.max_f1(time_limit=120)
-    g, m = rt.ratio_greedy(sim), rt.MOEARedTeam(sim, seed=seed).run()
-    hv = [sim.hypervolume(r.points) for r in (m, g)]
-    if a.optimal and max(g.max_count, m.max_count) > a.count:
+    runs = {"moea": rt.MOEARedTeam(sim, seed=seed).run(), "moea_greedy": rt.greedy_seeded(sim, seed),
+            "count_greedy": rt.count_greedy(sim), "ratio_greedy": rt.ratio_greedy(sim),
+            "both_greedy": rt.best_of_greedy(sim)}
+    hv = {m: sim.hypervolume(r.points) for m, r in runs.items()}
+    if a.optimal and max(r.max_count for r in runs.values()) > a.count:
         raise RuntimeError("a heuristic beats a proven optimum")
     return {"setting": label, "value": value, "seed": seed, "queries": sim.n_queries, "mean_paths": w.stats()["mean_paths"],
             "exact_count": a.count, "upper_bound": a.bound, "proven": a.optimal, "exact_f1": a.count / sim.n_queries,
-            "moea_count": m.max_count,
-            "ratio_greedy_count": g.max_count, "moea_hv_over_greedy": hv[0] / hv[1], "exact_seconds": a.seconds}
+            "exact_seconds": a.seconds,
+            **{f"{m}_count": r.max_count for m, r in runs.items()}, **{f"{m}_hv": h for m, h in hv.items()}}
 
 
 def retriever_table(optima: int = 50, draws: int = 200) -> pd.DataFrame:
@@ -168,7 +173,7 @@ def retriever_table(optima: int = 50, draws: int = 200) -> pd.DataFrame:
                 assert (runs.model_disrupted == top).all()
                 typical = runs.answer_lost.mean()
                 # unique if locking any one of its facts makes the optimum worse
-                unique = all(model.max_f1({e}).count < top for e in attacks[0])
+                unique = len(attacks[0]) == k and all(model.max_f1({e}).count < top for e in attacks[0])
             rows.append({"k_max": k, "attack": name, "draws": len(runs), "distinct": len(set(attacks)), **runs.mean(), "answer_lost_min": runs.answer_lost.min(),
                          "answer_lost_max": runs.answer_lost.max(),
                          "unique_optimum": unique if name == "Optimal" else "",
@@ -176,12 +181,12 @@ def retriever_table(optima: int = 50, draws: int = 200) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def floor_table() -> pd.DataFrame:
+def floor_table(names=DATASETS) -> pd.DataFrame:
     """Facts that some query cannot do without. An attacker with K facts disrupts at least
     min(K, facts - B) queries under any lock of B facts, one per unlocked fact of this kind."""
     rows = []
     for d, seeds in (("jf17k", range(1, 31)), ("hotpotqa", (1,))):
-        for s in seeds:
+        for s in seeds if d in names else ():
             w = load_workload(d, s)
             common = [set.intersection(*(set(p) for p in q)) for q in w.queries]
             hinge = {}                                      # one query per fact, one fact per query
@@ -225,7 +230,8 @@ def save(df: pd.DataFrame, name: str, keys: list[str]):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", choices=[*DATASETS, "all"], default="all")
-    ap.add_argument("--part", choices=["red", "blue", "blue-random", "blue-long", "sensitivity", "retriever", "figures", "all"], default="all",
+    ap.add_argument("--part", default="all",
+                    choices=["red", "blue", "blue-random", "blue-long", "sensitivity", "floor", "retriever", "figures", "all"],
                     help="blue-long repeats the Synthetic B=10 cases with a fixed 1800 s each and is not part of all")
     ap.add_argument("--seeds", type=int, default=30, help="Red-Team runs per dataset")
     ap.add_argument("--blue-seeds", type=int, default=5, help="Blue-Team workloads per dataset")
@@ -272,11 +278,10 @@ def main():
                                             ("n_queries", (1000, 5000))) for v in vs for s in (1, 2, 3)]
             pd.DataFrame(pool.map(sensitivity_job, jobs, chunksize=1)).to_csv(
                 OUT / "sensitivity.csv", index=False, float_format="%.10g")
-    if want("red") or want("blue") or args.part == "all":
-        pd.DataFrame([load_workload(d, 1).stats() for d in DATASETS]).to_csv(
-            OUT / "datasets.csv", index=False, float_format="%.10g")
-    if args.part in ("sensitivity", "all") and args.dataset == "all":
-        floor_table().to_csv(OUT / "floor.csv", index=False)
+    if want("red"):
+        save(pd.DataFrame([load_workload(d, 1).stats() for d in names]), "datasets.csv", ["dataset"])
+    if want("floor"):
+        save(floor_table(names), "floor.csv", ["dataset", "seed"])
     if want("retriever") and "hotpotqa" in names:
         retriever_table().to_csv(OUT / "retriever.csv", index=False)
     if args.part in ("figures", "all"):

@@ -31,7 +31,7 @@ def main():
           [[t, *[f"{100 * d.loc[k, c]:.1f}" if f == "pct" else f.format(d.loc[k, c]) for k in NAMES]] for t, c, f in spec], "lrrr")
 
     s = pd.read_csv(R / "red_summary.csv")
-    order = ["Exact", "MOEA-RedBlue", "MOEA-v1", "Ratio-Greedy", "Completion-Greedy", "Standard-NSGA-II", "Random-Attack",
+    order = ["Exact", "MOEA-RedBlue", "MOEA+Greedy", "MOEA-v1", "Count-Greedy", "Ratio-Greedy", "Both-Greedy", "Completion-Greedy", "Standard-NSGA-II", "Random-Attack",
              "Hub-Greedy", None, "no-aware-init", "no-duplicate-demotion", "no-crossover"]
     label = {"no-aware-init": "\\quad without aware init.", "no-duplicate-demotion": "\\quad without dup. demotion",
              "no-crossover": "\\quad without crossover"}
@@ -43,8 +43,9 @@ def main():
         row = [label.get(m, m)]
         for k in NAMES:
             x = s[(s.dataset == k) & (s.method == m)].iloc[0]
-            row += [f"{x.max_f1_mean:.1f}", f"{100 * x.hv_ratio_mean:.1f}", f"{x.seconds_mean:.2f}"]
-            key = NAMES[k].replace("17K", "") + "".join(w.capitalize() for w in m.replace("-", " ").replace("v1", "Vone").split())
+            row += [f"{x.max_f1_mean:.1f}", f"{100 * x.hv_ratio_mean:.1f}",
+                    f"{x.seconds_mean:.2f}" if x.seconds_mean >= 0.005 else "$<$0.01"]
+            key = NAMES[k].replace("17K", "") + "".join(w.capitalize() for w in m.replace("-", " ").replace("+", " ").replace("v1", "Vone").split())
             key = key.replace("Moea", "MOEA").replace("Nsga Ii", "NSGA").replace("NsgaIi", "NSGA")
             macros[key + "Max"], macros[key + "HV"] = f"{x.max_f1_mean:.1f}", f"{100 * x.hv_ratio_mean:.1f}"
             macros[key + "Sec"] = f"{x.seconds_mean:.1f}"
@@ -68,13 +69,16 @@ def main():
                    "Random"], rows, "lrrrrrrrrr")
 
     q = pd.read_csv(R / "sensitivity.csv")
-    g = q.groupby(["setting", "value"], sort=False).agg(n=("exact_count", "mean"), r=("ratio_greedy_count", "mean"),
-                                                        m=("moea_count", "mean"), h=("moea_hv_over_greedy", "mean"),
+    best = q.both_greedy_hv
+    q["hv_over_greedy"], q["seeded_over_greedy"] = q.moea_hv / best, q.moea_greedy_hv / best
+    g = q.groupby(["setting", "value"], sort=False).agg(n=("exact_count", "mean"), r=("ratio_greedy_count", "mean"), c=("count_greedy_count", "mean"), y=("moea_greedy_count", "mean"),
+                                                        m=("moea_count", "mean"), h=("hv_over_greedy", "mean"), i=("seeded_over_greedy", "mean"),
                                                         s=("exact_seconds", "mean"), p=("proven", "all")).reset_index()
     sym = {"p_max": "$p_{\\max}$", "k_max": "$K_{\\max}$", "n_queries": "$|Q|$"}
-    table("sensitivity", ["Setting", "Exact", "MOEA", "Greedy", "HV ratio", "s"],
-          [[f"{sym[x.setting]} $= {x.value:,}$".replace(",", "{,}"), f"{x.n:.1f}" + ("" if x.p else "$^\\ast$"), f"{x.m:.1f}",
-            f"{x.r:.1f}", f"{x.h:.2f}", f"{x.s:.1f}"] for x in g.itertuples()], "lrrrrr")
+    table("sensitivity", ["Setting", "Exact", "MOEA", "M+G", "Count", "Ratio", "MOEA", "M+G", "s"],
+          [[f"{sym[x.setting]}$={x.value:,}$".replace(",", "{,}"), f"{x.n:.1f}" + ("" if x.p else "$^\\ast$"), f"{x.m:.1f}",
+            f"{x.y:.1f}", f"{x.c:.1f}", f"{x.r:.1f}", f"{x.h:.2f}", f"{x.i:.2f}", f"{x.s:.1f}"] for x in g.itertuples()], "lrrrrrrrr",
+          " & \\multicolumn{5}{c}{Largest attack} & \\multicolumn{2}{c}{HV ratio} & \\\\\n\\cmidrule(lr){2-6}\\cmidrule(lr){7-8}\n")
 
     t = pd.read_csv(R / "retriever.csv")
     def fmt(v):
@@ -84,7 +88,8 @@ def main():
           [[str(x.k_max), x.attack, fmt(x.answer_predicted), fmt(x.answer_lost), fmt(x.path_predicted), fmt(x.path_lost)]
            for x in t.itertuples()], "llrrrr",
           " & & \\multicolumn{2}{c}{Answer} & \\multicolumn{2}{c}{Path} \\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\n")
-    for name, col in (("Checked", "checked"), ("AnswerBefore", "answer_before"), ("PathBefore", "path_before")):
+    for name, col in (("Checked", "checked"), ("AnswerBefore", "answer_before"), ("PathBefore", "path_before"),
+                      ("Open", "path_undetermined")):
         macros["Retr" + name] = f"{t[col].iloc[0]:.0f}"
     (OUT / "macros.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(macros.items())))
 

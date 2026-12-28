@@ -122,7 +122,7 @@ def test_search_respects_lock_and_budget_and_is_deterministic(method):
     assert r.max_count <= model.max_f1(locked).count
 
 
-@pytest.mark.parametrize("method", [rt.ratio_greedy, rt.completion_greedy, rt.hub_greedy])
+@pytest.mark.parametrize("method", [rt.count_greedy, rt.ratio_greedy, rt.completion_greedy, rt.hub_greedy])
 def test_greedy_respects_lock_and_budget(method):
     sim = RetrievalSimulator(synthetic_hub_trap(3))
     locked = bt.coverage_lock(sim, 10)
@@ -164,6 +164,7 @@ def test_every_attacker_respects_small_budgets(k):
     for D in ((), lock):
         runs = [rt.MOEARedTeam(sim, seed=s, gens=15, locked=D).run() for s in (1, 2)]
         runs += [rt.paper_operators(sim, 1, D, gens=15), rt.standard_nsga2(sim, 1, D, gens=15), rt.ratio_greedy(sim, D),
+                 rt.count_greedy(sim, D), rt.greedy_seeded(sim, 1, D, gens=15),
                  rt.completion_greedy(sim, D), rt.hub_greedy(sim, D), rt.random_attack(sim, 1, D, budget=200)]
         for r in runs:
             assert all(1 <= len(S) <= k and S.isdisjoint(D) for S, _, _ in r.sets), r.method
@@ -179,6 +180,7 @@ def test_attackers_and_locks_on_tiny_graphs(seed):
     top = max(f1_by_definition(w, S) for S in all_attacks(sim.m, 10))
     runs = [rt.MOEARedTeam(sim, pop=10, gens=5, seed=seed).run(), rt.paper_operators(sim, seed, pop=10, gens=5),
             rt.standard_nsga2(sim, seed, pop=10, gens=5), rt.random_attack(sim, seed, budget=50),
+            rt.count_greedy(sim), rt.greedy_seeded(sim, seed, pop=10, gens=5),
             rt.ratio_greedy(sim), rt.completion_greedy(sim), rt.hub_greedy(sim)]
     assert model.max_f1().count == top and all(r.max_count <= top for r in runs)
     everything = frozenset(range(sim.m))
@@ -277,3 +279,19 @@ def test_tied_fronts_stay_optimal():
         assert [(sim.f1_count(S) >= n, sim.f2(S)) for S, n, _ in out] == [(True, sim.f2(a.edges)) for a in front]
         seen.add(tuple(S for S, _, _ in out))
     assert len(seen) > 1
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_count_greedy_picks_the_largest_gain_and_seeding_keeps_it(seed):
+    sim = RetrievalSimulator(small(seed), 3)
+    greedy = rt.count_greedy(sim)
+    S = frozenset()
+    for T, a, _ in sorted(greedy.sets, key=lambda s: len(s[0])):
+        if len(T) == len(S) + 1 and S < T:              # the archive drops dominated steps
+            assert a == max(sim.f1_count(S | {e}) for e in range(sim.m) if e not in S)
+        S = T
+    both = rt.best_of_greedy(sim)
+    assert all(sim.hypervolume(both.points) >= sim.hypervolume(r.points) - 1e-12 for r in (greedy, rt.ratio_greedy(sim)))
+    seeded = rt.greedy_seeded(sim, seed, pop=20, gens=5)
+    assert sim.hypervolume(seeded.points) >= sim.hypervolume(both.points) - 1e-12
+    assert seeded.max_count >= greedy.max_count

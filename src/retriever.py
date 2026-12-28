@@ -56,6 +56,10 @@ class RetrieverCheck:
             self.good.append(np.array([f" {ans} " in text[d] for d in top]))
         self.paths = [[frozenset(p) for p in workload.queries[i]] for i in self.ids]
         self.before = self.supported()
+        # Skipping paragraphs only moves others up, so a question can fail the path criterion without
+        # being predicted only if one of its indexed paths was not fully retrieved to begin with.
+        self.open = sum(bool(ok) and any(not p <= set(top[:self.k].tolist()) for p in paths)
+                        for ok, top, paths in zip(self.before["path"], self.ranked, self.paths))
 
     def supported(self, S=frozenset()) -> dict[str, np.ndarray]:
         """Both criteria for every checked question when the attacked paragraphs are skipped."""
@@ -72,7 +76,7 @@ class RetrieverCheck:
 
     def compare(self, S, disrupted: np.ndarray) -> dict:
         """Model prediction (all indexed paths broken) against the questions really lost."""
-        after, pred, out = self.supported(S), disrupted[self.ids], {"checked": len(self.ids)}
+        after, pred, out = self.supported(S), disrupted[self.ids], {"checked": len(self.ids), "path_undetermined": self.open}
         for c, before in self.before.items():
             lost = before & ~after[c]
             out |= {f"{c}_before": int(before.sum()), f"{c}_predicted": int((pred & before).sum()),

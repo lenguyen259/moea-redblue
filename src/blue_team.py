@@ -32,8 +32,13 @@ def hub_lock(sim: RetrievalSimulator, budget: int) -> frozenset:
     return frozenset(int(e) for e in np.argsort(-sim.workload.graph.mean_degree, kind="stable")[:budget])
 
 
-def coverage_lock(sim: RetrievalSimulator, budget: int) -> frozenset:
-    """Edges used by the most queries: needs the workload but no attack at all."""
+def coverage_lock(sim: RetrievalSimulator, budget: int, rng=None) -> frozenset:
+    """Edges used by the most queries: needs the workload but no attack at all.
+
+    Ties go to edges on more paths, then to cheaper ones, or are random if rng is given.
+    """
+    if rng is not None:
+        return frozenset(int(e) for e in np.lexsort((rng.random(sim.m), -sim.query_coverage))[:budget])
     return frozenset(int(e) for e in np.lexsort((sim.cost, -sim.coverage, -sim.query_coverage))[:budget])
 
 
