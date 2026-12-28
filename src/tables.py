@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from figures import defence_means, missing
+from figures import defence_means, problems
 
 ROOT = Path(__file__).resolve().parent.parent
 R, OUT = ROOT / "results", ROOT / "paper" / "generated"
@@ -18,9 +18,9 @@ def table(name: str, header: list[str], rows: list[list[str]], align: str, top: 
 
 
 def main():
-    lack = missing(R) + [f"{n}.csv" for n in ("datasets", "sensitivity", "retriever") if not (R / f"{n}.csv").exists()]
-    if lack:
-        raise SystemExit(f"No tables written: {', '.join(lack)} missing or without all three datasets.")
+    found = problems(R) + [f"{n}.csv is missing" for n in ("datasets", "sensitivity", "retriever") if not (R / f"{n}.csv").exists()]
+    if found:
+        raise SystemExit("No tables written: " + "; ".join(found))
     OUT.mkdir(parents=True, exist_ok=True)
     macros = {}
 

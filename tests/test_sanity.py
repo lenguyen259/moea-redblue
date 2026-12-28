@@ -343,3 +343,17 @@ def test_ablation_switches_off_one_new_mutation(off, other, monkeypatch):
         monkeypatch.setattr(rt.MOEARedTeam, f"_{op}", lambda self, S, f=f, op=op: calls.append(op) or f(self, S))
     rt.MOEARedTeam(sim, pop=20, gens=5, seed=1, without=off).run()
     assert set(calls) == {other}
+
+
+def test_defence_table_refuses_files_with_different_workloads(tmp_path):
+    import shutil
+    from pathlib import Path
+    import pandas as pd
+    from figures import problems
+    results = Path(__file__).resolve().parent.parent / "results"
+    for f in results.glob("*.csv"):
+        shutil.copy(f, tmp_path)
+    assert problems(tmp_path) == []
+    d = pd.read_csv(tmp_path / "blue_random.csv")
+    d[(d.dataset != "synthetic") | (d.seed == 1)].to_csv(tmp_path / "blue_random.csv", index=False)
+    assert len(problems(tmp_path)) == 1 and "synthetic" in problems(tmp_path)[0]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce every number in results/. Example: python3 src/experiments.py --dataset jf17k
+"""Reproduce the CSV files in results/ (blue_long.csv only with --part blue-long). Example: python3 src/experiments.py --dataset jf17k
 
 Workload seed 0 was used while designing the operators; reported runs use seeds 1, 2, ...
 HotpotQA is one fixed workload, so there the seeds only change the randomised methods.

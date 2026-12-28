@@ -96,16 +96,23 @@ def defence(out: Path):
     plt.close(fig)
 
 
-def missing(out: Path) -> list[str]:
-    """Result files that are absent or lack one of the three datasets; figures and tables need them all."""
+def problems(out: Path) -> list[str]:
+    """What keeps the figures and tables from being drawn: files that are absent, incomplete or do not fit together."""
     names = ("red_runs", "red_fronts", "red_summary", "blue_summary", "blue_random")
-    return [f"{n}.csv" for n in names
-            if not (out / f"{n}.csv").exists() or not set(TITLE) <= set(pd.read_csv(out / f"{n}.csv").dataset)]
+    found = [f"{n}.csv is missing or lacks a dataset" for n in names
+             if not (out / f"{n}.csv").exists() or not set(TITLE) <= set(pd.read_csv(out / f"{n}.csv").dataset)]
+    if not found:                                       # defence_means combines these two files
+        fixed = pd.read_csv(out / "blue_summary.csv").groupby("dataset").workloads
+        drawn = pd.read_csv(out / "blue_random.csv").groupby(["dataset", "budget", "strategy"]).seed.nunique().groupby("dataset")
+        found = [f"blue_summary.csv and blue_random.csv cover different numbers of {d} workloads "
+                 "(run --part blue and --part blue-random with the same --blue-seeds)"
+                 for d in TITLE if {*fixed.unique()[d]} != {*drawn.unique()[d]}]
+    return found
 
 
 def draw_all(out: Path):
-    if lack := missing(out):
-        print(f"No figures drawn: {', '.join(lack)} must hold all three datasets.")
+    if found := problems(out):
+        print("No figures drawn: " + "; ".join(found))
         return
     fronts(out)
     quality(out)
