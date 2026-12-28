@@ -59,7 +59,7 @@ The first version's text leaves open how its "add" mutation picks a fact, so two
 | | 10 | 178.4 | **69.2** | 89.5 | 83.8 |
 | | 20 | 178.4 | **46.8** | 63.5 | 62.2 |
 
-All 33 defense problems are solved. The general search (`--part blue`) certifies the 18 on JF17K and HotpotQA within 300 s, but only 6 of 15 on Synthetic. These five Synthetic workloads split into 24 or 25 groups of queries that share no fact, and `--part blue-decomposed` uses that to solve all 15 in under 7 s each.
+All 33 defense problems are solved. The general search (`--part blue`) certifies the 18 on JF17K and HotpotQA within 300 s, but only 6 of 15 on Synthetic. Synthetic is generated as separate blocks, so these five workloads split by design into 24 or 25 groups of queries that share no fact, and `--part blue-decomposed` uses that to solve all 15 in under 7 s each.
 
 **A real retriever.** The structural attack overestimates lost answers under BM25. An attack stated on the retriever itself (`--part retriever-aware`) loses 11 / 21 / 51 answers with 10 / 20 / 50 paragraphs (proven optimal) and, averaged over 50 such optimal attacks per case, keeps over 90% of that on a TF-IDF ranker (single optimal attacks range lower). It needs the gold answers, and a simple greedy rule does as well. No language model was run.
 

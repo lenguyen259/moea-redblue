@@ -1,4 +1,4 @@
-"""Red-Team search: MOEA-RedTeam (with switches for ablation) and the baselines."""
+"""Red-Team search: MOEA-RedBlue (with switches for ablation) and the baselines."""
 from __future__ import annotations
 
 import itertools
