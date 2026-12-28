@@ -238,9 +238,10 @@ def main():
     ap.add_argument("--time-limit", type=float, default=300, help="seconds per optimal-lock search")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
-    needs = {"blue-long": "synthetic", "sensitivity": "jf17k", "retriever": "hotpotqa"}.get(args.part)
-    if needs and args.dataset not in ("all", needs):
-        ap.error(f"--part {args.part} only exists for --dataset {needs}")
+    needs = {"blue-long": "synthetic", "sensitivity": "jf17k", "retriever": "hotpotqa",
+             "floor": "jf17k hotpotqa"}.get(args.part, args.dataset).split()
+    if args.dataset not in ("all", *needs):
+        ap.error(f"--part {args.part} only exists for --dataset {' or '.join(needs)}")
     OUT.mkdir(exist_ok=True)
     names = DATASETS if args.dataset == "all" else (args.dataset,)
 
@@ -280,7 +281,7 @@ def main():
                 OUT / "sensitivity.csv", index=False, float_format="%.10g")
     if want("red"):
         save(pd.DataFrame([load_workload(d, 1).stats() for d in names]), "datasets.csv", ["dataset"])
-    if want("floor"):
+    if want("floor") and names != ("synthetic",):
         save(floor_table(names), "floor.csv", ["dataset", "seed"])
     if want("retriever") and "hotpotqa" in names:
         retriever_table().to_csv(OUT / "retriever.csv", index=False)

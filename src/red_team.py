@@ -220,10 +220,10 @@ def paper_operators(sim, seed=0, locked=(), **kw) -> Result:
 def greedy_seeded(sim, seed=0, locked=(), **kw) -> Result:
     """MOEA-RedBlue whose first population contains the joint front of count-greedy and ratio-greedy."""
     t0 = time.perf_counter()
-    start = [S for S, _, _ in best_of_greedy(sim, locked).sets]
-    r = MOEARedTeam(sim, seed=seed, locked=locked, start=start, name="MOEA+Greedy", **kw).run()
-    r.seconds = time.perf_counter() - t0
-    return r
+    greedy = best_of_greedy(sim, locked).sets
+    r = MOEARedTeam(sim, seed=seed, locked=locked, start=[S for S, _, _ in greedy], name="MOEA+Greedy", **kw).run()
+    # A front larger than the population is truncated, so the greedy sets are merged in again.
+    return _result("MOEA+Greedy", sim, r.sets + greedy, t0, r.hv_curve, r.evaluations)
 
 
 def best_of_greedy(sim: RetrievalSimulator, locked=()) -> Result:

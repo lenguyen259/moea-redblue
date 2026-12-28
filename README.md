@@ -42,7 +42,7 @@ Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k 
 | Ratio-Greedy (the same per unit of cost) | 98.9% / 177.7 | 84.9% / 12.5 | 81.7% / 15.0 |
 | Both-Greedy (joint front of the two) | 98.9% / 177.7 | 96.7% / 15.2 | 97.8% / 20.0 |
 
-HotpotQA's 100.0% is rounded: the mean is 99.998%. The exact front takes 4 to 9 s on average, the evolutionary methods about 1 s, greedy at most 20 ms. Without greedy starts the evolutionary method is not the best heuristic: count-greedy beats it on HotpotQA, is at least as good on Synthetic and finds larger attacks on JF17K. MOEA+Greedy keeps every greedy solution, so it is never worse than either greedy rule, and it improved on their joint front in all 90 runs. Count-greedy, both-greedy and MOEA+Greedy were added after the first runs of the other methods had been seen. Aware initialisation, duplicate demotion and crossover brought no benefit in the ablation.
+HotpotQA's 100.0% is rounded: the mean is 99.998%. The exact front takes 4 to 9 s on average, the evolutionary methods about 1 s, greedy at most 20 ms. Without greedy starts the evolutionary method is not the best heuristic: count-greedy beats it on HotpotQA, is at least as good on Synthetic and finds larger attacks on JF17K. MOEA+Greedy keeps every greedy solution, so its front is never worse than either greedy front, and it improved on their joint front in all 90 runs. Count-greedy, both-greedy and MOEA+Greedy were added after the first runs of the other methods had been seen. Aware initialisation, duplicate demotion and crossover brought no benefit in the ablation.
 
 **Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). The criticality rule is averaged over ten evolutionary runs per workload. Coverage locks the facts used by the most queries, ties broken by the number of paths and then by lower cost; on JF17K it owes much to that tie-break (14.0 instead of 10.2 at B=20 with random ties). An interval is a proven lower bound and the best lock found within 300 s.
 
@@ -58,7 +58,7 @@ HotpotQA's 100.0% is rounded: the mean is 99.998%. The exact front takes 4 to 9 
 | | 10 | 178.4 | **64.6 to 69.2** | 89.5 | 83.8 |
 | | 20 | 178.4 | **28.6 to 54.6** | 63.5 | 62.2 |
 
-All 18 defense problems on JF17K and HotpotQA are certified optimal. On Synthetic, 6 of 15 are certified within 300 s. With 30 minutes per case (`--part blue-long`, `results/blue_long.csv`) all five with B=10 are, at the same 69.2 queries. The five with B=20 remain open, with the gap shown. Locking hub facts does not help on any dataset.
+All 18 defense problems on JF17K and HotpotQA are certified optimal. On Synthetic, 6 of 15 are certified within 300 s. With 30 minutes per case (`--part blue-long`, `results/blue_long.csv`) all five with B=10 are, at the same 69.2 queries. The five with B=20 remain open, with the gap shown. Locking hub facts does not help on any dataset, because almost none of them lie on an indexed path in these workloads.
 
 ## What is and is not guaranteed
 

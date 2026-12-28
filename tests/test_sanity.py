@@ -232,7 +232,7 @@ def test_bm25_matches_the_formula():
     assert list(order) == sorted(range(4), key=lambda i: (-score(docs[i]), i))
 
 
-@pytest.mark.skipif(not (DATA / "hotpotqa").exists(), reason="run data/download_data.py first")
+@pytest.mark.skipif(not (DATA / "hotpotqa" / "hotpotqa.json").exists(), reason="run data/download_data.py first")
 def test_retriever_criteria():
     from retriever import RetrieverCheck
     w = load_workload("hotpotqa")
@@ -295,3 +295,9 @@ def test_count_greedy_picks_the_largest_gain_and_seeding_keeps_it(seed):
     seeded = rt.greedy_seeded(sim, seed, pop=20, gens=5)
     assert sim.hypervolume(seeded.points) >= sim.hypervolume(both.points) - 1e-12
     assert seeded.max_count >= greedy.max_count
+
+
+def test_greedy_seeded_front_covers_greedy_even_with_a_tiny_population():
+    sim = RetrievalSimulator(small(3, n_edges=30, n_queries=200), 10)
+    points = rt.greedy_seeded(sim, 1, pop=4, gens=3).points
+    assert all(any(a >= c and b <= d for a, b in points) for c, d in rt.best_of_greedy(sim).points)
