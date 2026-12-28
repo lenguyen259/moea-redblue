@@ -310,3 +310,10 @@ def test_mentions_need_the_titles_capitals_and_skip_sentence_starts():
     assert found("After that, life went on. Paris slept.") == set()
     assert found("He read Life in Paris.") == {1, 2}
     assert found("New York is big. He left Paris, after all.") == {2, 3}
+
+
+@pytest.mark.skipif(not (DATA / "hotpotqa" / "hotpotqa.json").exists(), reason="run data/download_data.py first")
+def test_hotpotqa_titles_are_decoded():
+    from hypergraph import load_hotpotqa_raw
+    titles = {t for t, _ in load_hotpotqa_raw()[1]}
+    assert "Hall & Oates" in titles and not any("&amp;" in t or "&quot;" in t for t in titles)

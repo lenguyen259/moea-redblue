@@ -63,7 +63,7 @@ hotpotqa,1,10,Exact-front criticality,0,11
 hotpotqa,1,10,Exact-front criticality,1,11
 hotpotqa,1,10,Exact-front criticality,2,11
 hotpotqa,1,10,Exact-front criticality,3,11
-hotpotqa,1,10,Exact-front criticality,4,12
+hotpotqa,1,10,Exact-front criticality,4,11
 hotpotqa,1,10,Exact-front criticality,5,11
 hotpotqa,1,10,Exact-front criticality,6,11
 hotpotqa,1,10,Exact-front criticality,7,11
@@ -73,11 +73,11 @@ hotpotqa,1,10,MOEA-Blue,0,12
 hotpotqa,1,10,MOEA-Blue,1,12
 hotpotqa,1,10,MOEA-Blue,2,12
 hotpotqa,1,10,MOEA-Blue,3,12
-hotpotqa,1,10,MOEA-Blue,4,12
-hotpotqa,1,10,MOEA-Blue,5,11
-hotpotqa,1,10,MOEA-Blue,6,13
+hotpotqa,1,10,MOEA-Blue,4,13
+hotpotqa,1,10,MOEA-Blue,5,12
+hotpotqa,1,10,MOEA-Blue,6,12
 hotpotqa,1,10,MOEA-Blue,7,12
-hotpotqa,1,10,MOEA-Blue,8,13
+hotpotqa,1,10,MOEA-Blue,8,12
 hotpotqa,1,10,MOEA-Blue,9,12
 hotpotqa,1,10,Random-Active-Lock,0,20
 hotpotqa,1,10,Random-Active-Lock,1,20
@@ -120,15 +120,15 @@ hotpotqa,1,20,Exact-front criticality,7,10
 hotpotqa,1,20,Exact-front criticality,8,10
 hotpotqa,1,20,Exact-front criticality,9,10
 hotpotqa,1,20,MOEA-Blue,0,11
-hotpotqa,1,20,MOEA-Blue,1,11
-hotpotqa,1,20,MOEA-Blue,2,12
-hotpotqa,1,20,MOEA-Blue,3,12
-hotpotqa,1,20,MOEA-Blue,4,11
-hotpotqa,1,20,MOEA-Blue,5,11
+hotpotqa,1,20,MOEA-Blue,1,12
+hotpotqa,1,20,MOEA-Blue,2,11
+hotpotqa,1,20,MOEA-Blue,3,11
+hotpotqa,1,20,MOEA-Blue,4,12
+hotpotqa,1,20,MOEA-Blue,5,12
 hotpotqa,1,20,MOEA-Blue,6,12
 hotpotqa,1,20,MOEA-Blue,7,11
-hotpotqa,1,20,MOEA-Blue,8,12
-hotpotqa,1,20,MOEA-Blue,9,11
+hotpotqa,1,20,MOEA-Blue,8,11
+hotpotqa,1,20,MOEA-Blue,9,12
 hotpotqa,1,20,Random-Active-Lock,0,19
 hotpotqa,1,20,Random-Active-Lock,1,20
 hotpotqa,1,20,Random-Active-Lock,2,20

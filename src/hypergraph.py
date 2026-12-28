@@ -5,6 +5,7 @@ hyperedge ids it needs. A query fails only when every one of its paths loses an 
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 from collections import Counter
@@ -163,6 +164,9 @@ def load_hotpotqa_raw() -> tuple[list[dict], list[tuple[str, str]], dict[tuple[s
     questions = json.loads((DATA / "hotpotqa" / "hotpotqa.json").read_text(encoding="utf-8"))
     index: dict[tuple[str, str], int] = {}
     for q in questions:
+        # Some titles hold HTML entities ("Hall &amp; Oates") that the texts do not.
+        q["context"] = [(html.unescape(t), [html.unescape(s) for s in sents]) for t, sents in q["context"]]
+        q["supporting_facts"] = [(html.unescape(t), n) for t, n in q["supporting_facts"]]
         for title, sents in q["context"]:
             index.setdefault((title, "".join(sents)), len(index))
     return questions, list(index), index

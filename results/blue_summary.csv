@@ -1,27 +1,27 @@
 dataset,budget,strategy,workloads,base,residual_exact,reduction_pct,reduction_sd,residual_v1_reattack,optimal_lower_bound,optimal_upper_bound
-hotpotqa,5,MOEA-Blue,1,20,15,25,,11.33333333,15,15
-hotpotqa,5,MOEA-Blue (v1 front),1,20,17,15,,12,15,15
+hotpotqa,5,MOEA-Blue,1,20,15,25,,12,15,15
+hotpotqa,5,MOEA-Blue (v1 front),1,20,18,10,,13,15,15
 hotpotqa,5,Exact-front criticality,1,20,15,25,,11.33333333,15,15
-hotpotqa,5,Coverage-Lock,1,20,17,15,,13.33333333,15,15
-hotpotqa,5,Hub-Lock,1,20,20,0,,13.33333333,15,15
-hotpotqa,5,Random-Lock,1,20,20,0,,13.66666667,15,15
+hotpotqa,5,Coverage-Lock,1,20,17,15,,12,15,15
+hotpotqa,5,Hub-Lock,1,20,20,0,,14,15,15
+hotpotqa,5,Random-Lock,1,20,20,0,,13.33333333,15,15
 hotpotqa,5,Random-Active-Lock,1,20,20,0,,14.33333333,15,15
-hotpotqa,5,Optimal-Lock,1,20,15,25,,11.33333333,15,15
+hotpotqa,5,Optimal-Lock,1,20,15,25,,12,15,15
 hotpotqa,10,MOEA-Blue,1,20,12,40,,10,10,10
-hotpotqa,10,MOEA-Blue (v1 front),1,20,16,20,,12.66666667,10,10
+hotpotqa,10,MOEA-Blue (v1 front),1,20,18,10,,13,10,10
 hotpotqa,10,Exact-front criticality,1,20,11,45,,10,10,10
-hotpotqa,10,Coverage-Lock,1,20,12,40,,10.33333333,10,10
-hotpotqa,10,Hub-Lock,1,20,20,0,,13.66666667,10,10
-hotpotqa,10,Random-Lock,1,20,20,0,,13.33333333,10,10
-hotpotqa,10,Random-Active-Lock,1,20,19,5,,14,10,10
+hotpotqa,10,Coverage-Lock,1,20,12,40,,10,10,10
+hotpotqa,10,Hub-Lock,1,20,20,0,,12.66666667,10,10
+hotpotqa,10,Random-Lock,1,20,20,0,,12.66666667,10,10
+hotpotqa,10,Random-Active-Lock,1,20,19,5,,13.33333333,10,10
 hotpotqa,10,Optimal-Lock,1,20,10,50,,10,10,10
 hotpotqa,20,MOEA-Blue,1,20,11,45,,10,10,10
-hotpotqa,20,MOEA-Blue (v1 front),1,20,16,20,,12.33333333,10,10
+hotpotqa,20,MOEA-Blue (v1 front),1,20,18,10,,14,10,10
 hotpotqa,20,Exact-front criticality,1,20,10,50,,10,10,10
 hotpotqa,20,Coverage-Lock,1,20,10,50,,10,10,10
-hotpotqa,20,Hub-Lock,1,20,20,0,,13.33333333,10,10
-hotpotqa,20,Random-Lock,1,20,20,0,,14,10,10
-hotpotqa,20,Random-Active-Lock,1,20,20,0,,14,10,10
+hotpotqa,20,Hub-Lock,1,20,20,0,,13,10,10
+hotpotqa,20,Random-Lock,1,20,20,0,,13.33333333,10,10
+hotpotqa,20,Random-Active-Lock,1,20,20,0,,14.33333333,10,10
 hotpotqa,20,Optimal-Lock,1,20,10,50,,10,10,10
 jf17k,5,MOEA-Blue,5,15.6,12.4,20.19957983,8.827561354,10,10.6,10.6
 jf17k,5,MOEA-Blue (v1 front),5,15.6,13.2,15.0210084,6.087907618,10.8,10.6,10.6
