@@ -63,7 +63,7 @@ All 18 defense problems on JF17K and HotpotQA are certified optimal. On Syntheti
 ## What is and is not guaranteed
 
 - **Proven by the solver.** "Exact" means that HiGHS proved optimality with a zero relative gap. Every returned attack is evaluated again outside the solver. The guarantee is subject to the solver's numerical tolerances.
-- **Proven in Lean.** 36 theorems, plus helper lemmas, about the *model*: the first version's 19, unchanged, and 17 new ones, including the criterion that makes a lock optimal. Lean does not verify the Python code, which is tested against brute force on small instances.
+- **Proven in Lean.** 36 theorems, plus helper lemmas, about the *model*: the first version's 19, unchanged from the proof file that accompanied it (which was not in this repository), and 17 new ones, including the criterion that makes a lock optimal. Lean does not verify the Python code, which is tested against brute force on small instances.
 - **Not guaranteed.** The problems are NP-hard, so another graph may take too long. Only the lock search has a time limit, after which it returns bounds; the attack programs run until they are solved unless a `time_limit` is passed to them. The retriever's paths are fixed in advance, and the attacker is assumed to know them.
 - **Lost evidence, not lost answers.** The model counts questions that lose every indexed reasoning path. With a BM25 retriever, far fewer questions fail than it predicts if one paragraph with the answer is enough (see the paper). Its agreement with "lost all complete paths" is mostly true by construction and is no validation.
 

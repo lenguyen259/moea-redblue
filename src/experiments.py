@@ -132,6 +132,18 @@ def random_lock_job(job) -> list[dict]:
     return rows
 
 
+def reattack_job(job) -> list[dict]:
+    """What a study sees that attacks with the first version's operators, with and without a coverage lock."""
+    dataset, seed = job
+    _, sim, model = setup(dataset, seed)
+    rows = []
+    for b in (0, 5, 10, 20):
+        D = bt.coverage_lock(sim, b)
+        rows += [{"dataset": dataset, "seed": seed, "budget": b, "run": i, "exact": model.max_f1(D).count,
+                  "seen": rt.paper_operators(sim, 1000 * seed + i, D).max_count} for i in range(10)]
+    return rows
+
+
 def sensitivity_job(job) -> dict:
     """Exact attack on JF17K when one setting changes."""
     label, value, seed = job
@@ -231,7 +243,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", choices=[*DATASETS, "all"], default="all")
     ap.add_argument("--part", default="all",
-                    choices=["red", "blue", "blue-random", "blue-long", "sensitivity", "floor", "retriever", "figures", "all"],
+                    choices=["red", "blue", "blue-random", "reattack", "blue-long", "sensitivity", "floor", "retriever", "figures", "all"],
                     help="blue-long repeats the Synthetic B=10 cases with a fixed 1800 s each and is not part of all")
     ap.add_argument("--seeds", type=int, default=30, help="Red-Team runs per dataset")
     ap.add_argument("--blue-seeds", type=int, default=5, help="Blue-Team workloads per dataset")
@@ -270,6 +282,10 @@ def main():
             jobs = [(d, s, i) for d in names for s in range(1, (1 if d == "hotpotqa" else args.blue_seeds) + 1) for i in range(10)]
             save(pd.DataFrame([x for r in pool.imap(random_lock_job, jobs) for x in r]), "blue_random.csv",
                  ["dataset", "budget", "strategy", "seed", "draw"])
+        if want("reattack"):
+            jobs = [(d, s) for d in names for s in range(1, (1 if d == "hotpotqa" else args.blue_seeds) + 1)]
+            save(pd.DataFrame([x for r in pool.imap(reattack_job, jobs) for x in r]), "blue_reattack.csv",
+                 ["dataset", "seed", "budget", "run"])
         if args.part == "blue-long":
             jobs = [("synthetic", s, 10, 1800.0) for s in range(1, args.blue_seeds + 1)]
             rows = [x for r in pool.imap(blue_job, jobs) for x in r if x["strategy"] == "Optimal-Lock"]
