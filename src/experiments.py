@@ -255,6 +255,8 @@ def main():
     ap.add_argument("--time-limit", type=float, default=300, help="seconds per optimal-lock search")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
+    if min(args.seeds, args.blue_seeds, args.workers) < 1:
+        ap.error("--seeds, --blue-seeds and --workers must be at least 1")
     needs = {"blue-long": "synthetic", "sensitivity": "jf17k", "retriever": "hotpotqa",
              "floor": "jf17k hotpotqa"}.get(args.part, args.dataset).split()
     if args.dataset not in ("all", *needs):
