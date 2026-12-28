@@ -18,8 +18,9 @@ def table(name: str, header: list[str], rows: list[list[str]], align: str, top: 
 
 
 def main():
-    if lack := missing(R):
-        raise SystemExit(f"No tables written: {', '.join(lack)} must hold all three datasets.")
+    lack = missing(R) + [f"{n}.csv" for n in ("datasets", "sensitivity", "retriever") if not (R / f"{n}.csv").exists()]
+    if lack:
+        raise SystemExit(f"No tables written: {', '.join(lack)} missing or without all three datasets.")
     OUT.mkdir(parents=True, exist_ok=True)
     macros = {}
 
