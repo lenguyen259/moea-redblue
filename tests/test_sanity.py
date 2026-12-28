@@ -332,3 +332,14 @@ def test_figures_skip_incomplete_results(tmp_path, capsys):
     (tmp_path / "red_runs.csv").write_text("dataset,seed\njf17k,1\n")
     draw_all(tmp_path)
     assert "red_runs.csv" in capsys.readouterr().out and not list(tmp_path.glob("*.pdf"))
+
+
+@pytest.mark.parametrize("off,other", [("complete", "exchange"), ("exchange", "complete")])
+def test_ablation_switches_off_one_new_mutation(off, other, monkeypatch):
+    sim = RetrievalSimulator(load_workload("synthetic", 0), 4)
+    calls = []
+    for op in (off, other):
+        f = getattr(rt.MOEARedTeam, f"_{op}")
+        monkeypatch.setattr(rt.MOEARedTeam, f"_{op}", lambda self, S, f=f, op=op: calls.append(op) or f(self, S))
+    rt.MOEARedTeam(sim, pop=20, gens=5, seed=1, without=off).run()
+    assert set(calls) == {other}

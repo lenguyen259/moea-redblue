@@ -33,6 +33,8 @@ STOCHASTIC = {
     "MOEA-v1-top": rt.paper_operators_top,
     "Standard-NSGA-II": rt.standard_nsga2,
     "Random-Attack": rt.random_attack,
+    "no-completion": lambda sim, s: rt.MOEARedTeam(sim, seed=s, without="complete", name="no-completion").run(),
+    "no-exchange": lambda sim, s: rt.MOEARedTeam(sim, seed=s, without="exchange", name="no-exchange").run(),
     "no-aware-init": lambda sim, s: rt.MOEARedTeam(sim, seed=s, aware_init=False, name="no-aware-init").run(),
     "no-duplicate-demotion": lambda sim, s: rt.MOEARedTeam(sim, seed=s, demote=False, name="no-duplicate-demotion").run(),
     "no-crossover": lambda sim, s: rt.MOEARedTeam(sim, seed=s, pc=0.0, name="no-crossover").run(),
@@ -59,6 +61,7 @@ def red_job(job) -> tuple[list[dict], list[dict], list[dict]]:
     fronts = [{"dataset": dataset, "seed": seed, "method": "Exact", "f1_count": a, "f2": b} for a, b in pts]
     curves = []
     for name, f in [*STOCHASTIC.items(), *GREEDY.items()]:
+        sim.forget()                                        # no method may profit from sets another one evaluated
         r = f(sim) if name in GREEDY else f(sim, seed)
         h = sim.hypervolume(r.points)
         if proven and (h > hv * (1 + 1e-9) or r.max_count > pts[-1][0]):

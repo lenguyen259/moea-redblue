@@ -35,6 +35,10 @@ class RetrievalSimulator:
         self._cache: dict[frozenset, tuple[int, float]] = {}
         self.lookups = self.hits = 0
 
+    def forget(self) -> None:
+        """Empty the evaluation cache, so that timings of different methods are independent."""
+        self._cache.clear()
+
     def broken_paths(self, S) -> np.ndarray:
         b = np.zeros(len(self.path_query), bool)
         for e in S:

@@ -72,16 +72,17 @@ class MOEARedTeam:
     surviving paths (a gain that single-edge moves cannot see); "exchange" may drop an edge (always when the set is full) and adds
     one of the edges with the best exact gain / cost^u, where u is 0 half of the time and uniform in
     [0, 1] otherwise, which covers the whole trade-off between disruption and stealth. If no
-    single edge has a gain, exchange falls back to complete.
+    single edge has a gain, exchange falls back to complete. without="complete" or "exchange" switches one of
+    the two off for the ablation: its share goes to the three older mutations, the fallback of exchange to add.
     """
 
     def __init__(self, sim: RetrievalSimulator, pop=100, gens=50, pc=0.85, pm=0.65, locked=(), seed=0,
                  aware_init=True, structural=True, demote=True, completion=True, start=(), add_top=None,
-                 name="MOEA-RedBlue"):
+                 without=None, name="MOEA-RedBlue"):
         self.sim, self.pop, self.gens, self.pc, self.pm = sim, pop, gens, pc, pm
         self.rng, self.K, self.name = np.random.default_rng(seed), sim.k_max, name
         self.aware_init, self.structural = aware_init, structural
-        self.demote, self.completion, self.add_top = demote, completion, add_top
+        self.demote, self.completion, self.add_top, self.without = demote, completion, add_top, without
         self.start = [frozenset(S) for S in start][:pop]    # sets that join the first population
         self.locked = frozenset(int(e) for e in locked)
         self.free = np.setdiff1d(np.arange(sim.m), sorted(self.locked))
@@ -166,7 +167,7 @@ class MOEARedTeam:
         u = self.rng.random() if self.rng.random() < 0.5 else 0.0
         score = gain[self.active] / self.sim.cost[self.active] ** u
         if score.max() <= 0:
-            return self._complete(S) or old                 # S is empty here only if K = 1
+            return (self._add(S) if self.without == "complete" else self._complete(S)) or old                 # S is empty here only if K = 1
         top = np.argsort(-score, kind="stable")[:10]
         return S | {int(self.rng.choice(self.active[top], p=score[top] / score[top].sum()))}
 
@@ -179,7 +180,9 @@ class MOEARedTeam:
             drop = int(self.rng.choice(sorted(S)))
             return S - {drop} if op == "rem" else (S - {drop}) | {e}
         if self.completion and (u := self.rng.random()) < 0.6:
-            return self._complete(S) if u < 0.2 else self._exchange(S)
+            new = "complete" if u < 0.2 else "exchange"
+            if new != self.without:
+                return self._complete(S) if new == "complete" else self._exchange(S)
         p = np.array([0.45 * (len(S) < self.K), 0.25 * (len(S) > 1), 0.30])
         return (self._add, self._remove, self._swap)[self.rng.choice(3, p=p / p.sum())](S)
 

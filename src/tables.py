@@ -35,8 +35,9 @@ def main():
 
     s = pd.read_csv(R / "red_summary.csv")
     order = ["Exact", "MOEA-RedBlue", "MOEA+Greedy", "MOEA-v1", "MOEA-v1-top", "Count-Greedy", "Ratio-Greedy", "Both-Greedy", "Completion-Greedy", "Standard-NSGA-II", "Random-Attack",
-             "Hub-Greedy", None, "no-aware-init", "no-duplicate-demotion", "no-crossover"]
-    label = {"no-aware-init": "\\quad without aware init.", "no-duplicate-demotion": "\\quad without dup. demotion",
+             "Hub-Greedy", None, "no-completion", "no-exchange", "no-aware-init", "no-duplicate-demotion", "no-crossover"]
+    label = {"no-completion": "\\quad without completion", "no-exchange": "\\quad without exchange",
+             "no-aware-init": "\\quad without aware init.", "no-duplicate-demotion": "\\quad without dup. demotion",
              "no-crossover": "\\quad without crossover"}
     rows = []
     for m in order:
