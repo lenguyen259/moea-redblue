@@ -86,7 +86,7 @@ def defence(out: Path):
             y = x[x.strategy == m].sort_values("budget")
             pos = np.arange(len(budgets)) + (j - 2) * 0.09
             ax.plot(pos, y.residual_exact / n, color=c, marker=mk, ms=4, lw=0.9, label=LOCK_LABEL[m],
-                    mfc="none" if m == "Optimal-Lock" else c)
+                    mfc=c)
             if m == "Optimal-Lock":
                 done = (y.optimal_lower_bound == y.residual_exact).to_numpy()
                 ax.plot(pos[done], y.residual_exact[done] / n, color=c, marker=mk, ms=4, ls="none", zorder=5)
@@ -117,7 +117,7 @@ def problems(out: Path) -> list[str]:
         if (out / "blue_decomposed.csv").exists():
             exact = pd.read_csv(out / "blue_decomposed.csv").groupby(["dataset", "budget"]).seed.nunique()
             found += [f"blue_decomposed.csv and blue_summary.csv cover different numbers of {d} workloads"
-                      for (d, _), n in exact.items() if {n} != {*fixed.unique()[d]}]
+                      for d in sorted({d for (d, _), n in exact.items() if {n} != {*fixed.unique()[d]}})]
     return found
 
 

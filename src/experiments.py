@@ -325,7 +325,7 @@ def main():
             rows = [x for r in pool.imap(blue_job, jobs) for x in r if x["strategy"] == "Optimal-Lock"]
             pd.DataFrame(rows).to_csv(OUT / "blue_long.csv", index=False, float_format="%.10g")
         if want("blue-decomposed") and names != ("jf17k",):
-            jobs = [(d, s, b, args.time_limit) for d in names if d != "jf17k"    # JF17K has larger components
+            jobs = [(d, s, b, args.time_limit) for d in names if d != "jf17k"    # some JF17K workloads have larger groups
                     for s in range(1, (1 if d == "hotpotqa" else args.blue_seeds) + 1) for b in (5, 10, 20)]
             save(pd.DataFrame(pool.map(decomposed_job, jobs, chunksize=1)), "blue_decomposed.csv", ["dataset", "budget", "seed"])
         if want("sensitivity") and "jf17k" in names:

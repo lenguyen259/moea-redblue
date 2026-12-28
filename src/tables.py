@@ -93,7 +93,7 @@ def main():
            for x in t.itertuples()], "llrrrr",
           " & & \\multicolumn{2}{c}{Answer} & \\multicolumn{2}{c}{Path} \\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\n")
     a = pd.read_csv(R / "retriever_aware.csv")
-    table("aware", ["$K_{\\max}$", "Built on", "Structural", "Optimal", "Greedy", "Optimal", "Greedy"],
+    table("aware", ["$K_{\\max}$", "Ranker", "Structural", "Optimal", "Greedy", "Optimal", "Greedy"],
           [[str(x.k_max), x.built_on, fmt(x.structural_lost), str(x.aware_lost) + ("" if x.aware_lost == x.aware_bound else "$^\\ast$"),
             str(x.greedy_lost), str(x.aware_lost_on_other), str(x.greedy_lost_on_other)] for x in a.itertuples()], "llrrrrr",
           " & & \\multicolumn{3}{c}{Same ranker} & \\multicolumn{2}{c}{Other ranker} \\\\\n\\cmidrule(lr){3-5}\\cmidrule(lr){6-7}\n")
