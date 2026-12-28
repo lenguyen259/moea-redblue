@@ -406,3 +406,5 @@ def test_answer_attack_matches_brute_force():
         S, best, bound = answer_attack(check, 3)
         assert len(S) <= 3 and best == bound == truth == lost(S)
         assert answer_greedy(check, 3)[1] <= truth
+        _, sampled, proven = answer_attack(check, 3, rng=np.random.default_rng(seed))
+        assert sampled == proven == truth                # random tie-breaks never give up an answer

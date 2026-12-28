@@ -58,12 +58,14 @@ class TfidfCosine:
         return np.argsort(-score, kind="stable")
 
 
-def answer_attack(check: "RetrieverCheck", k_max: int, time_limit: float = 300) -> tuple[frozenset, int, float]:
+def answer_attack(check: "RetrieverCheck", k_max: int, time_limit: float = 300,
+                  rng: np.random.Generator | None = None) -> tuple[frozenset, int, float]:
     """Exact attack on the retriever itself: the paragraphs whose removal loses the most answers.
 
     A question that succeeds before the attack is lost (z = 1) iff every answer paragraph a, at rank
     r_a, is attacked (x_a = 1) or stays outside the top k, i.e. at most r_a - k attacked paragraphs
     are ranked above it. Paragraphs at rank k + k_max or lower can never enter the top k.
+    Optimal attacks tie heavily; rng picks among them at random (costs too small to trade an answer).
     Returns (attack, answers lost, proven upper bound).
     """
     k, pos = check.k, {}
@@ -89,7 +91,8 @@ def answer_attack(check: "RetrieverCheck", k_max: int, time_limit: float = 300) 
     vals += [1.0] * nx
     hi.append(k_max)
     A = sp.csr_matrix((vals, (rows, cols)), (len(hi), nx + nq))
-    res = milp(np.r_[np.zeros(nx), -np.ones(nq)], constraints=LinearConstraint(A, -np.inf, hi),
+    cost = np.zeros(nx) if rng is None else rng.random(nx) * 0.5 / (k_max + 1)
+    res = milp(np.r_[cost, -np.ones(nq)], constraints=LinearConstraint(A, -np.inf, hi),
                integrality=np.ones(nx + nq), bounds=Bounds(0, 1),
                options={"time_limit": time_limit, "mip_rel_gap": 0.0})
     if res.x is None:
@@ -99,8 +102,8 @@ def answer_attack(check: "RetrieverCheck", k_max: int, time_limit: float = 300) 
         docs[i] = d
     S = frozenset(int(d) for d in docs[res.x[:nx] > 0.5])
     lost = int((check.before["answer"] & ~check.supported(S)["answer"]).sum())   # re-check on the retriever
-    bound = lost if res.status == 0 else math.floor(-res.mip_dual_bound + 1e-6)
-    if res.status == 0 and lost != round(-res.fun):
+    bound = lost if res.status == 0 else math.floor(-res.mip_dual_bound + 0.5)
+    if res.status == 0 and lost != round(-res.fun + cost @ res.x[:nx]):
         raise RuntimeError(f"program says {-res.fun} answers are lost, the retriever says {lost}")
     return S, lost, bound
 

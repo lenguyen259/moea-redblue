@@ -555,7 +555,7 @@ end MoeaRedBlue
 
 namespace MoeaRedBlue
 
--- Section 8: When is f1 submodular?  (corrects Proposition 1 of the paper)
+-- Section 8: When is f1 submodular?  (corrects Proposition 1 of the first version)
 
 /-- Diminishing returns, written without subtraction:
     `f(B+e) - f(B) ≤ f(A+e) - f(A)` for all `A ⊆ B`, `e ∉ B`. -/
@@ -725,7 +725,7 @@ theorem non_submodular_of_no_common_edge
     rest _ sub4 X hX, rest _ sub4 Y hY] at key
   omega
 
-/-- V2.3 (Proposition 1, read as "for all workloads with m_q ≥ 2", is FALSE).
+/-- V2.3 (The first version's Proposition 1, read as "for all workloads with m_q ≥ 2", is FALSE).
     Every query below has two distinct paths, yet f1 is submodular:
     q = {1}, {1,2}: breaking the first path already breaks the second. -/
 theorem multipath_can_be_submodular :

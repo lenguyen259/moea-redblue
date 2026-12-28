@@ -263,11 +263,16 @@ def aware_table(optima: int = 50) -> pd.DataFrame:
         top = model.max_f1().count                          # the model's optima tie, so average over some
         structural = [model.random_optimum(top, rng).edges for _ in range(optima)]
         for (name, check), other in zip(checks.items(), reversed(list(checks.values()))):
-            S, best, bound = answer_attack(check, k_max)
-            G, greedy = answer_greedy(check, k_max)
+            rng = np.random.default_rng(k_max)
+            sampled = [answer_attack(check, k_max, rng=rng) for _ in range(optima)]
+            best, bound = sampled[0][1], max(x[2] for x in sampled)
+            assert all(x[1] == best for x in sampled)        # every sample is an optimum
+            carried = [lost(other, x[0]) for x in sampled]
+            greedy = answer_greedy(check, k_max)[1]
             rows.append({"k_max": k_max, "built_on": name, "answered_before": int(check.before["answer"].sum()),
                          "structural_lost": float(np.mean([lost(check, S_) for S_ in structural])), "aware_lost": best, "aware_bound": bound,
-                         "greedy_lost": greedy, "aware_lost_on_other": lost(other, S), "greedy_lost_on_other": lost(other, G)})
+                         "greedy_lost": greedy, "distinct_optima": len({x[0] for x in sampled}),
+                         "other_mean": float(np.mean(carried)), "other_min": min(carried), "other_max": max(carried)})
     return pd.DataFrame(rows)
 
 

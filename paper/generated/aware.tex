@@ -1,14 +1,14 @@
 \begin{tabular}{llrrrrr}
 \toprule
- & & \multicolumn{3}{c}{Same ranker} & \multicolumn{2}{c}{Other ranker} \\
+ & & \multicolumn{3}{c}{Same ranker} & \multicolumn{2}{c}{Other ranker, optimal} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-7}
-$K_{\max}$ & Ranker & Structural & Optimal & Greedy & Optimal & Greedy \\
+$K_{\max}$ & Ranker & Structural & Optimal & Greedy & Mean & Range \\
 \midrule
-10 & BM25 & 6.0 & 11 & 11 & 10 & 10 \\
-10 & TF-IDF & 5.0 & 11 & 11 & 10 & 11 \\
-20 & BM25 & 8.4 & 21 & 21 & 20 & 19 \\
-20 & TF-IDF & 7.3 & 21 & 21 & 19 & 21 \\
-50 & BM25 & 15.5 & 51 & 51 & 47 & 48 \\
-50 & TF-IDF & 14.4 & 51 & 51 & 47 & 48 \\
+10 & BM25 & 6.0 & 11 & 11 & 10.4 & 8--11 \\
+10 & TF-IDF & 5.0 & 11 & 11 & 10.5 & 9--11 \\
+20 & BM25 & 8.4 & 21 & 21 & 19.7 & 18--21 \\
+20 & TF-IDF & 7.3 & 21 & 21 & 19.7 & 17--21 \\
+50 & BM25 & 15.5 & 51 & 51 & 46.9 & 43--50 \\
+50 & TF-IDF & 14.4 & 51 & 51 & 47.7 & 44--51 \\
 \bottomrule
 \end{tabular}
