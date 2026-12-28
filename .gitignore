@@ -7,3 +7,8 @@ data/hotpotqa/
 *.log
 *.out
 *.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+.venv/

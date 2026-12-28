@@ -1,0 +1,73 @@
+dataset,budget,strategy,workloads,base,residual_exact,reduction_pct,reduction_sd,residual_v1_reattack,optimal_lower_bound,optimal_upper_bound
+hotpotqa,5,MOEA-Blue,1,20,15,25,,12,15,15
+hotpotqa,5,MOEA-Blue (v1 front),1,20,18,10,,13,15,15
+hotpotqa,5,Exact-front criticality,1,20,15,25,,11.33333333,15,15
+hotpotqa,5,Coverage-Lock,1,20,17,15,,12,15,15
+hotpotqa,5,Hub-Lock,1,20,20,0,,14,15,15
+hotpotqa,5,Random-Lock,1,20,20,0,,13.33333333,15,15
+hotpotqa,5,Random-Active-Lock,1,20,20,0,,14.33333333,15,15
+hotpotqa,5,Optimal-Lock,1,20,15,25,,12,15,15
+hotpotqa,10,MOEA-Blue,1,20,12,40,,10,10,10
+hotpotqa,10,MOEA-Blue (v1 front),1,20,18,10,,13,10,10
+hotpotqa,10,Exact-front criticality,1,20,11,45,,10,10,10
+hotpotqa,10,Coverage-Lock,1,20,12,40,,10,10,10
+hotpotqa,10,Hub-Lock,1,20,20,0,,12.66666667,10,10
+hotpotqa,10,Random-Lock,1,20,20,0,,12.66666667,10,10
+hotpotqa,10,Random-Active-Lock,1,20,19,5,,13.33333333,10,10
+hotpotqa,10,Optimal-Lock,1,20,10,50,,10,10,10
+hotpotqa,20,MOEA-Blue,1,20,11,45,,10,10,10
+hotpotqa,20,MOEA-Blue (v1 front),1,20,18,10,,14,10,10
+hotpotqa,20,Exact-front criticality,1,20,10,50,,10,10,10
+hotpotqa,20,Coverage-Lock,1,20,10,50,,10,10,10
+hotpotqa,20,Hub-Lock,1,20,20,0,,13,10,10
+hotpotqa,20,Random-Lock,1,20,20,0,,13.33333333,10,10
+hotpotqa,20,Random-Active-Lock,1,20,20,0,,14.33333333,10,10
+hotpotqa,20,Optimal-Lock,1,20,10,50,,10,10,10
+jf17k,5,MOEA-Blue,5,15.6,12.4,20.19957983,8.827561354,10,10.6,10.6
+jf17k,5,MOEA-Blue (v1 front),5,15.6,13.2,15.0210084,6.087907618,10.8,10.6,10.6
+jf17k,5,Exact-front criticality,5,15.6,12.4,20.19957983,8.827561354,10.06666667,10.6,10.6
+jf17k,5,Coverage-Lock,5,15.6,13.6,12.23739496,11.76294724,11.06666667,10.6,10.6
+jf17k,5,Hub-Lock,5,15.6,15.6,0,0,11.53333333,10.6,10.6
+jf17k,5,Random-Lock,5,15.6,15.6,0,0,12.2,10.6,10.6
+jf17k,5,Random-Active-Lock,5,15.6,15.6,0,0,11.93333333,10.6,10.6
+jf17k,5,Optimal-Lock,5,15.6,10.6,31.8697479,4.219761517,9.933333333,10.6,10.6
+jf17k,10,MOEA-Blue,5,15.6,11.6,25.40966387,4.619520517,9.933333333,10,10
+jf17k,10,MOEA-Blue (v1 front),5,15.6,13,16.19747899,7.190737938,10.53333333,10,10
+jf17k,10,Exact-front criticality,5,15.6,11,29.01260504,9.065436424,10.06666667,10,10
+jf17k,10,Coverage-Lock,5,15.6,12.4,19.44327731,16.91373821,10.4,10,10
+jf17k,10,Hub-Lock,5,15.6,15.6,0,0,12.06666667,10,10
+jf17k,10,Random-Lock,5,15.6,15.6,0,0,12.33333333,10,10
+jf17k,10,Random-Active-Lock,5,15.6,15.6,0,0,12.33333333,10,10
+jf17k,10,Optimal-Lock,5,15.6,10,35.39915966,6.411006101,9.933333333,10,10
+jf17k,20,MOEA-Blue,5,15.6,10,35.39915966,6.411006101,9.8,10,10
+jf17k,20,MOEA-Blue (v1 front),5,15.6,10,35.39915966,6.411006101,9.933333333,10,10
+jf17k,20,Exact-front criticality,5,15.6,10,35.39915966,6.411006101,9.733333333,10,10
+jf17k,20,Coverage-Lock,5,15.6,10.2,33.97058824,8.699990503,10.06666667,10,10
+jf17k,20,Hub-Lock,5,15.6,15.6,0,0,12.33333333,10,10
+jf17k,20,Random-Lock,5,15.6,15.6,0,0,12,10,10
+jf17k,20,Random-Active-Lock,5,15.6,15.6,0,0,11.66666667,10,10
+jf17k,20,Optimal-Lock,5,15.6,10,35.39915966,6.411006101,10,10,10
+synthetic,5,MOEA-Blue,5,178.4,112.6,36.81066292,3.314862272,76.13333333,95,95
+synthetic,5,MOEA-Blue (v1 front),5,178.4,113.6,36.20825328,2.891794878,77.8,95,95
+synthetic,5,Exact-front criticality,5,178.4,112.6,36.81066292,3.314862272,76.13333333,95,95
+synthetic,5,Coverage-Lock,5,178.4,112.6,36.81066292,3.314862272,76.13333333,95,95
+synthetic,5,Hub-Lock,5,178.4,178.4,0,0,143.5333333,95,95
+synthetic,5,Random-Lock,5,178.4,178.4,0,0,137.6666667,95,95
+synthetic,5,Random-Active-Lock,5,178.4,168.8,5.436713546,8.032286116,139.7333333,95,95
+synthetic,5,Optimal-Lock,5,178.4,95,46.6704909,3.311046728,70.13333333,95,95
+synthetic,10,MOEA-Blue,5,178.4,88.2,50.48362116,5.396022691,59.46666667,64.6,69.2
+synthetic,10,MOEA-Blue (v1 front),5,178.4,93.4,47.40526865,6.809086881,63.8,64.6,69.2
+synthetic,10,Exact-front criticality,5,178.4,88.2,50.40752028,6.621482004,53.6,64.6,69.2
+synthetic,10,Coverage-Lock,5,178.4,83.8,52.90285501,3.796255339,54.66666667,64.6,69.2
+synthetic,10,Hub-Lock,5,178.4,178.4,0,0,133.0666667,64.6,69.2
+synthetic,10,Random-Lock,5,178.4,178.4,0,0,138.0666667,64.6,69.2
+synthetic,10,Random-Active-Lock,5,178.4,167.4,6.162102147,8.614084049,126.7333333,64.6,69.2
+synthetic,10,Optimal-Lock,5,178.4,69.2,61.14183563,2.421744148,50.73333333,64.6,69.2
+synthetic,20,MOEA-Blue,5,178.4,63.4,64.45474243,3.731905455,44.13333333,28.6,54.6
+synthetic,20,MOEA-Blue (v1 front),5,178.4,63.8,64.21377858,3.572672103,40.26666667,28.6,54.6
+synthetic,20,Exact-front criticality,5,178.4,62.2,65.08304895,3.563542022,38,28.6,54.6
+synthetic,20,Coverage-Lock,5,178.4,62.2,65.08304895,3.563542022,37.2,28.6,54.6
+synthetic,20,Hub-Lock,5,178.4,178.4,0,0,140.9333333,28.6,54.6
+synthetic,20,Random-Lock,5,178.4,172.4,3.571428571,7.985957062,139,28.6,54.6
+synthetic,20,Random-Active-Lock,5,178.4,170.8,4.523809524,10.11554561,135.5333333,28.6,54.6
+synthetic,20,Optimal-Lock,5,178.4,54.6,69.45740857,4.317402725,35.26666667,28.6,54.6
