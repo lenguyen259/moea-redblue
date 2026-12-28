@@ -30,6 +30,7 @@ STOCHASTIC = {
     "MOEA-RedBlue": lambda sim, s: rt.MOEARedTeam(sim, seed=s).run(),
     "MOEA+Greedy": rt.greedy_seeded,
     "MOEA-v1": rt.paper_operators,
+    "MOEA-v1-top": rt.paper_operators_top,
     "Standard-NSGA-II": rt.standard_nsga2,
     "Random-Attack": rt.random_attack,
     "no-aware-init": lambda sim, s: rt.MOEARedTeam(sim, seed=s, aware_init=False, name="no-aware-init").run(),
@@ -140,7 +141,8 @@ def reattack_job(job) -> list[dict]:
     for b in (0, 5, 10, 20):
         D = bt.coverage_lock(sim, b)
         rows += [{"dataset": dataset, "seed": seed, "budget": b, "run": i, "exact": model.max_f1(D).count,
-                  "seen": rt.paper_operators(sim, 1000 * seed + i, D).max_count} for i in range(10)]
+                  "seen": rt.paper_operators(sim, 1000 * seed + i, D).max_count,
+                  "seen_top": rt.paper_operators_top(sim, 1000 * seed + i, D).max_count} for i in range(10)]
     return rows
 
 

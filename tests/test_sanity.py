@@ -163,7 +163,7 @@ def test_every_attacker_respects_small_budgets(k):
     lock = bt.coverage_lock(sim, 3)
     for D in ((), lock):
         runs = [rt.MOEARedTeam(sim, seed=s, gens=15, locked=D).run() for s in (1, 2)]
-        runs += [rt.paper_operators(sim, 1, D, gens=15), rt.standard_nsga2(sim, 1, D, gens=15), rt.ratio_greedy(sim, D),
+        runs += [rt.paper_operators_top(sim, 1, D, gens=15), rt.paper_operators(sim, 1, D, gens=15), rt.standard_nsga2(sim, 1, D, gens=15), rt.ratio_greedy(sim, D),
                  rt.count_greedy(sim, D), rt.greedy_seeded(sim, 1, D, gens=15),
                  rt.completion_greedy(sim, D), rt.hub_greedy(sim, D), rt.random_attack(sim, 1, D, budget=200)]
         for r in runs:
@@ -317,3 +317,11 @@ def test_hotpotqa_titles_are_decoded():
     from hypergraph import load_hotpotqa_raw
     titles = {t for t, _ in load_hotpotqa_raw()[1]}
     assert "Hall & Oates" in titles and not any("&amp;" in t or "&quot;" in t for t in titles)
+
+
+def test_defence_means_with_whole_numbers(tmp_path):
+    from figures import defence_means
+    head = "dataset,budget,strategy,"
+    (tmp_path / "blue_summary.csv").write_text(head + "residual_exact\nsynthetic,5,Random-Lock,190\n")
+    (tmp_path / "blue_random.csv").write_text(head + "residual_exact\nsynthetic,5,Random-Lock,190\nsynthetic,5,Random-Lock,189\n")
+    assert defence_means(tmp_path).residual_exact.tolist() == [189.5]

@@ -76,11 +76,12 @@ class MOEARedTeam:
     """
 
     def __init__(self, sim: RetrievalSimulator, pop=100, gens=50, pc=0.85, pm=0.65, locked=(), seed=0,
-                 aware_init=True, structural=True, demote=True, completion=True, start=(), name="MOEA-RedBlue"):
+                 aware_init=True, structural=True, demote=True, completion=True, start=(), add_top=None,
+                 name="MOEA-RedBlue"):
         self.sim, self.pop, self.gens, self.pc, self.pm = sim, pop, gens, pc, pm
         self.rng, self.K, self.name = np.random.default_rng(seed), sim.k_max, name
         self.aware_init, self.structural = aware_init, structural
-        self.demote, self.completion = demote, completion
+        self.demote, self.completion, self.add_top = demote, completion, add_top
         self.start = [frozenset(S) for S in start][:pop]    # sets that join the first population
         self.locked = frozenset(int(e) for e in locked)
         self.free = np.setdiff1d(np.arange(sim.m), sorted(self.locked))
@@ -108,7 +109,10 @@ class MOEARedTeam:
         return core | {diff[i] for i in self.rng.choice(len(diff), n, replace=False)}
 
     def _add(self, S: frozenset) -> frozenset:
-        """Edge covering most surviving paths; paths that are their query's last one count tenfold."""
+        """Edge covering many surviving paths; paths that are their query's last one count tenfold.
+
+        The edge is drawn in proportion to its score, or evenly among the add_top best ones.
+        """
         sim, broken = self.sim, self.sim.broken_paths(S)
         left = sim.path_counts - np.bincount(sim.path_query[broken], minlength=sim.n_queries)
         w = np.where(broken, 0.0, np.where((left == 1)[sim.path_query], 10.0, 1.0))
@@ -118,6 +122,9 @@ class MOEARedTeam:
                 gain[i] = 0
         if gain.sum() <= 0:
             return S
+        if self.add_top:
+            top = np.argsort(-gain, kind="stable")[:self.add_top]
+            return S | {int(self.rng.choice(self.active[top[gain[top] > 0]]))}
         return S | {int(self.rng.choice(self.active, p=gain / gain.sum()))}
 
     def _remove(self, S: frozenset) -> frozenset:
@@ -210,6 +217,11 @@ class MOEARedTeam:
 def standard_nsga2(sim, seed=0, locked=(), **kw) -> Result:
     return MOEARedTeam(sim, seed=seed, locked=locked, aware_init=False, structural=False, demote=False,
                        completion=False, name="Standard-NSGA-II", **kw).run()
+
+
+def paper_operators_top(sim, seed=0, locked=(), **kw) -> Result:
+    """The first version's operators, read so that "add" picks among the ten best edges only."""
+    return MOEARedTeam(sim, seed=seed, locked=locked, completion=False, add_top=10, name="MOEA-v1-top", **kw).run()
 
 
 def paper_operators(sim, seed=0, locked=(), **kw) -> Result:

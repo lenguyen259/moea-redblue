@@ -37,12 +37,13 @@ Parts can be run alone, for example `python3 src/experiments.py --dataset jf17k 
 | Exact (proven on all 61 workloads) | 100% / 179.3 | 100% / 15.7 | 100% / 20.0 |
 | MOEA-RedBlue | 96.6% / 172.1 | 96.7% / 14.9 | 95.1% / 18.6 |
 | **MOEA+Greedy** (same, started from the greedy solutions) | **99.6% / 178.4** | **98.3% / 15.2** | **100% / 20.0** |
-| First version's operators | 81.1% / 140.7 | 77.7% / 11.5 | 72.1% / 13.5 |
+| First version's operators, reimplemented (MOEA-v1) | 81.1% / 140.7 | 77.7% / 11.5 | 72.1% / 13.5 |
+| The same, stricter reading (MOEA-v1-top) | 83.0% / 144.6 | 87.9% / 13.1 | 92.2% / 17.8 |
 | Count-Greedy (most newly disrupted queries) | 98.9% / 177.7 | 93.1% / 15.2 | 98.8% / 20.0 |
 | Ratio-Greedy (the same per unit of cost) | 98.9% / 177.7 | 84.9% / 12.5 | 92.4% / 18.0 |
 | Both-Greedy (joint front of the two) | 98.9% / 177.7 | 96.7% / 15.2 | 99.1% / 20.0 |
 
-The exact front takes 4 to 9 s on average, the evolutionary methods about 1 s, the greedy rules in the table at most 20 ms. Without greedy starts the evolutionary method is not the best heuristic: count-greedy beats it on HotpotQA, is at least as good on Synthetic and finds larger attacks on JF17K. MOEA+Greedy keeps every greedy solution, so its front is never worse than either greedy front, and it improved on their joint front in all 90 runs. Count-greedy, both-greedy and MOEA+Greedy were added after the first runs of the other methods had been seen. Aware initialisation, duplicate demotion and crossover brought no benefit in the ablation.
+The first version's text leaves open how its "add" mutation picks a fact, so two readings are listed; the stricter one also shows the lead over ratio-greedy on JF17K that the first version reported. The exact front takes 4 to 9 s on average, the evolutionary methods about 1 s, the greedy rules in the table at most 20 ms. Without greedy starts the evolutionary method is not the best heuristic: count-greedy beats it on HotpotQA, is at least as good on Synthetic and finds larger attacks on JF17K. MOEA+Greedy keeps every greedy solution, so its front is never worse than either greedy front, and it improved on their joint front in all 90 runs. Count-greedy, both-greedy and MOEA+Greedy were added after the first runs of the other methods had been seen. Aware initialisation, duplicate demotion and crossover brought no benefit in the ablation.
 
 **Defense**: queries that the *optimal* attack still disrupts, means over 5 workloads (1 for HotpotQA). The criticality rule is averaged over ten evolutionary runs per workload. Coverage locks the facts used by the most queries, ties broken by the number of paths and then by lower cost; on JF17K it owes much to that tie-break (14.0 instead of 10.2 at B=20 with random ties). An interval is a proven lower bound and the best lock found within 300 s.
 

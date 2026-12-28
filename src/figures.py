@@ -42,8 +42,8 @@ def fronts(out: Path):
 
 def quality(out: Path):
     df = pd.read_csv(out / "red_runs.csv")
-    names = ["MOEA-RedBlue", "MOEA+Greedy", "MOEA-v1", "Count-Greedy", "Ratio-Greedy", "Both-Greedy", "Completion-Greedy", "Standard-NSGA-II", "Random-Attack"]
-    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.6), sharey=True, layout="constrained")
+    names = ["MOEA-RedBlue", "MOEA+Greedy", "MOEA-v1", "MOEA-v1-top", "Count-Greedy", "Ratio-Greedy", "Both-Greedy", "Completion-Greedy", "Standard-NSGA-II", "Random-Attack"]
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.8), sharey=True, layout="constrained")
     for ax, d in zip(axes, TITLE):
         for i, m in enumerate(names):
             v = np.sort(100 * df[(df.dataset == d) & (df.method == m)].hv_ratio.to_numpy())
@@ -64,6 +64,7 @@ def defence_means(out: Path) -> pd.DataFrame:
     df = pd.read_csv(out / "blue_summary.csv").set_index(["dataset", "budget", "strategy"])
     drawn = pd.read_csv(out / "blue_random.csv").groupby(["dataset", "budget", "strategy"]).residual_exact.mean()
     drawn = drawn[drawn.index.isin(df.index)]           # the random-tie variant of coverage has no row there
+    df["residual_exact"] = df.residual_exact.astype(float)      # whole numbers are read as integers
     df.loc[drawn.index, "residual_exact"] = drawn
     return df.reset_index()
 

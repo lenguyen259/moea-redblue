@@ -31,7 +31,7 @@ def main():
           [[t, *[f"{100 * d.loc[k, c]:.1f}" if f == "pct" else f.format(d.loc[k, c]) for k in NAMES]] for t, c, f in spec], "lrrr")
 
     s = pd.read_csv(R / "red_summary.csv")
-    order = ["Exact", "MOEA-RedBlue", "MOEA+Greedy", "MOEA-v1", "Count-Greedy", "Ratio-Greedy", "Both-Greedy", "Completion-Greedy", "Standard-NSGA-II", "Random-Attack",
+    order = ["Exact", "MOEA-RedBlue", "MOEA+Greedy", "MOEA-v1", "MOEA-v1-top", "Count-Greedy", "Ratio-Greedy", "Both-Greedy", "Completion-Greedy", "Standard-NSGA-II", "Random-Attack",
              "Hub-Greedy", None, "no-aware-init", "no-duplicate-demotion", "no-crossover"]
     label = {"no-aware-init": "\\quad without aware init.", "no-duplicate-demotion": "\\quad without dup. demotion",
              "no-crossover": "\\quad without crossover"}
