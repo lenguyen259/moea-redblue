@@ -131,6 +131,7 @@ def two_hop_workload(g: Hypergraph, n_queries: int = 1000, p_max: int = 3, seed:
 # ---------------------------------------------------------------- HotpotQA
 
 _WORD = re.compile(r"\w+")
+_SENTENCE_START = re.compile(r"[.!?]\W*$")
 
 
 def _norm(text: str) -> str:
@@ -138,7 +139,23 @@ def _norm(text: str) -> str:
 
 
 def _plain_title(title: str) -> str:
-    return _norm(re.sub(r"\s*\([^)]*\)$", "", title))
+    return " ".join(_WORD.findall(re.sub(r"\s*\([^)]*\)$", "", title)))
+
+
+def _mentions(text: str, by_name: dict[str, list[int]], longest: int) -> set[int]:
+    """Titles whose words occur in the text with the same capitals.
+
+    Every sentence starts with a capital, so a one-word title does not count there: "After" is
+    not a mention of the novel "After...".
+    """
+    found, words, end = set(), [], 0
+    for m in _WORD.finditer(text):
+        words.append((m.group(), bool(_SENTENCE_START.search(text[end:m.start()])) if end else True))
+        end = m.end()
+    for i, (_, first) in enumerate(words):
+        for k in range(2 if first else 1, min(longest, len(words) - i) + 1):
+            found.update(by_name.get(" ".join(w for w, _ in words[i:i + k]), ()))
+    return found
 
 
 def load_hotpotqa_raw() -> tuple[list[dict], list[tuple[str, str]], dict[tuple[str, str], int]]:
@@ -169,15 +186,8 @@ def load_hotpotqa(alpha: float = 1.0) -> Workload:
     longest = max(len(n.split()) for n in by_name)
     norm_text, edges = [], []
     for title, text in paras:
-        norm = _norm(text)
-        norm_text.append(f" {norm} ")
-        words, ents = norm.split(), {titles[title]}
-        for i in range(len(words)):
-            for k in range(1, longest + 1):
-                if i + k > len(words):
-                    break
-                ents.update(by_name.get(" ".join(words[i:i + k]), ()))
-        edges.append(tuple(sorted(ents)))
+        norm_text.append(f" {_norm(text)} ")
+        edges.append(tuple(sorted({titles[title]} | _mentions(text, by_name, longest))))
     g = Hypergraph(edges, len(titles), alpha)
     queries = []
     for q in questions:

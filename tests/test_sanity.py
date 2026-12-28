@@ -152,7 +152,7 @@ def test_jf17k_workload():
 @pytest.mark.skipif(not (DATA / "hotpotqa" / "hotpotqa.json").exists(), reason="run data/download_data.py first")
 def test_hotpotqa_workload():
     w = load_workload("hotpotqa")
-    assert len(w.queries) == 1000 and w.stats()["single_path_share"] == pytest.approx(0.859)
+    assert len(w.queries) == 1000 and w.stats()["single_path_share"] == pytest.approx(0.867)
 
 
 @pytest.mark.parametrize("k", [1, 2, 3])
@@ -301,3 +301,12 @@ def test_greedy_seeded_front_covers_greedy_even_with_a_tiny_population():
     sim = RetrievalSimulator(small(3, n_edges=30, n_queries=200), 10)
     points = rt.greedy_seeded(sim, 1, pop=4, gens=3).points
     assert all(any(a >= c and b <= d for a, b in points) for c, d in rt.best_of_greedy(sim).points)
+
+
+def test_mentions_need_the_titles_capitals_and_skip_sentence_starts():
+    from hypergraph import _mentions
+    names = {"After": [0], "Life": [1], "Paris": [2], "New York": [3]}
+    found = lambda text: _mentions(text, names, 2)  # noqa: E731
+    assert found("After that, life went on. Paris slept.") == set()
+    assert found("He read Life in Paris.") == {1, 2}
+    assert found("New York is big. He left Paris, after all.") == {2, 3}
