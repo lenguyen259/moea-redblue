@@ -58,7 +58,7 @@ The exact front takes 4 to 9 s on average, the evolutionary methods about 1 s, t
 | | 10 | 178.4 | **64.6 to 69.2** | 89.5 | 83.8 |
 | | 20 | 178.4 | **28.6 to 54.6** | 63.5 | 62.2 |
 
-All 18 defense problems on JF17K and HotpotQA are certified optimal. On Synthetic, 6 of 15 are certified within 300 s. With 30 minutes per case (`--part blue-long`, `results/blue_long.csv`) all five with B=10 are, at the same 69.2 queries. The five with B=20 remain open, with the gap shown. Locking hub facts does not help on any dataset, because the queries here do not depend on hubs: the 20 most connected facts lie on no indexed path on Synthetic and JF17K, and seven do on HotpotQA, each used by one question.
+All 18 defense problems on JF17K and HotpotQA are certified optimal. On Synthetic, 6 of 15 are certified within 300 s. With 30 minutes per case (`--part blue-long`, `results/blue_long.csv`) all five with B=10 are, at the same 69.2 queries. The five with B=20 remain open, with the gap shown. Locking hub facts does not help on any dataset, because the queries here do not depend on hubs: the 20 most connected facts lie on no indexed path on Synthetic and JF17K, and about seven do on HotpotQA, each used by one question.
 
 ## What is and is not guaranteed
 

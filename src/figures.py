@@ -85,7 +85,7 @@ def defence(out: Path):
                 ax.plot(pos[done], y.residual_exact[done] / n, color=c, marker=mk, ms=4, ls="none", label="Certified optimal", zorder=5)
                 ax.vlines(pos, y.optimal_lower_bound / n, y.residual_exact / n, color=c, lw=2.5, alpha=0.35,
                           label="Gap to proven bound")
-        ax.axhline(x.base.mean() / n, color="#222222", lw=0.8, ls=":", label="No defence")
+        ax.axhline(x.base.mean() / n, color="#222222", lw=0.8, ls=":", label="No defense")
         ax.set(title=TITLE[d], xlabel="Locked facts $B$", xticks=range(len(budgets)), xticklabels=budgets)
         ax.set_ylim(0, x.base.mean() / n * 1.08)
     axes[0].set_ylabel("Disrupted queries under\noptimal attack (%)")
